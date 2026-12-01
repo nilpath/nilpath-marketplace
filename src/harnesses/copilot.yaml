@@ -45,6 +45,11 @@ tools:
     subagent: agent
     todo: todo
 prose:
+  harness_name: "GitHub Copilot CLI"
+  skill_project_directory: ".github/skills"
+  skill_personal_directory: "~/.copilot/skills"
+  secure_api_helper_directory: "$HOME/.copilot/scripts"
+  secure_api_credentials_file: "$HOME/.copilot/.env"
   spawn: 'the `{name}` custom agent (delegate to it via the agent tool)'
   launch: 'the task tool with agent type `{plugin}:{name}`, `{tag}` at the start of the description, and the brief as the prompt'
   skill: 'the `{name}` skill (`/{name}`)'

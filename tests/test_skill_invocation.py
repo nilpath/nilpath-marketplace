@@ -89,11 +89,11 @@ def test_invocation_policy_matches_supported_skills(harness):
                 }
             else:
                 assert not sidecar.exists()
-    expected = {"planning", "researching"} | SELECTED_SKILLS["nstack"]
+    expected = {"planning", "researching", "creating-skills"} | SELECTED_SKILLS["nstack"]
     if harness == "claude":
-        expected |= {"creating-skills", "creating-agents"}
+        expected.add("creating-agents")
     else:
-        assert not (plugins_dir / "authoring-tools").exists()
+        assert not (plugins_dir / "authoring-tools/skills/creating-agents").exists()
     assert selected == expected
 
 

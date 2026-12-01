@@ -34,6 +34,11 @@ tools:
 # Phrasing templates for skill/agent bodies, exposed as Jinja helpers:
 # {{ spawn('plugin:cat:agent') }}, {{ skill_ref('plugin:skill') }}, {{ todo }}, {{ ask_user }}
 prose:
+  harness_name: "Claude Code"
+  skill_project_directory: ".claude/skills"
+  skill_personal_directory: "~/.claude/skills"
+  secure_api_helper_directory: "$HOME/.claude/scripts"
+  secure_api_credentials_file: "$HOME/.claude/.env"
   spawn: '`Agent(subagent_type="{full}")`'
   launch: '`Agent(subagent_type="{full}")` with `{tag}` at the start of `description` and the brief as `prompt`'
   skill: 'the `{full}` skill'

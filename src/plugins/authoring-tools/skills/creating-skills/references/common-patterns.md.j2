@@ -8,7 +8,7 @@ Provide output templates for consistent results. Match strictness to the task.
 
 **Strict** — when output format must be exact:
 
-```markdown
+````markdown
 ## Report Template
 
 Use this exact structure:
@@ -27,11 +27,11 @@ Use this exact structure:
 1. Specific actionable recommendation
 2. Specific actionable recommendation
 ```
-```
+````
 
-**Flexible** — when Claude should adapt based on context:
+**Flexible** — when {{ harness_name }} should adapt based on context:
 
-```markdown
+````markdown
 ## Report Template
 
 Here is a sensible default, but use your judgment:
@@ -50,7 +50,7 @@ Here is a sensible default, but use your judgment:
 ```
 
 Adjust sections as needed for the specific analysis type.
-```
+````
 
 Use strict when: compliance reports, standardized formats, automated processing.
 Use flexible when: exploratory analysis, context-dependent formatting, creative tasks.
@@ -59,7 +59,7 @@ Use flexible when: exploratory analysis, context-dependent formatting, creative 
 
 For skills where output quality depends on seeing examples, provide input/output pairs.
 
-```markdown
+````markdown
 ## Commit Message Format
 
 **Example 1:**
@@ -81,7 +81,7 @@ Use UTC timestamps consistently across report generation
 ```
 
 Follow this style: `type(scope): brief description`, then a detailed explanation.
-```
+````
 
 Use examples when:
 - Output format has nuances that text explanations can't capture
@@ -89,9 +89,10 @@ Use examples when:
 - Examples demonstrate edge cases
 - Multi-shot learning improves quality
 
+{% if harness == "claude" %}
 ## Shell Injection Pattern
 
-Inject live context into a skill before Claude sees it. Use when the skill needs current state.
+Inject live context into a skill before {{ harness_name }} sees it. Use when the skill needs current state.
 
 ```markdown
 ---
@@ -99,37 +100,69 @@ name: pr-summary
 description: Summarize the current pull request
 context: fork
 agent: Explore
-allowed-tools: Bash(gh *)
 ---
 
 ## Pull Request Context
 
-- Branch: !`git branch --show-current`
-- Diff: !`gh pr diff`
-- Changed files: !`gh pr diff --name-only`
+- Branch: ! `git branch --show-current`
+- Diff: ! `gh pr diff`
+- Changed files: ! `gh pr diff --name-only`
 
 ## Task
 
 Summarize this pull request for a reviewer who hasn't seen it yet.
 ```
 
-> **Note:** When showing shell injection syntax as documentation inside a skill, add a space before the backtick (` ! \`cmd\` `) to prevent it executing during skill load.
+The spaces before the backticks keep this teaching example inert. Remove them only in a skill intentionally using load-time injection.
 
 See [invocation-and-arguments.md](invocation-and-arguments.md) for full details.
+{% else %}
+## Live Context Pattern
+
+Read current state during execution rather than relying on load-time shell substitution:
+
+```markdown
+---
+name: pr-summary
+description: Summarize the current pull request
+---
+
+## Pull Request Context
+
+Run these read-only commands using normal permissions:
+
+1. Read the branch: `git branch --show-current`
+2. Read the diff: `gh pr diff`
+3. Read the changed files: `gh pr diff --name-only`
+
+## Task
+
+Summarize this pull request for a reviewer who hasn't seen it yet.
+```
+{% endif %}
 
 ## Invocation Control Pattern
 
+{% if harness in ["claude", "copilot"] %}
 Use `disable-model-invocation: true` for side-effect workflows you want to trigger manually:
+{% else %}
+For side-effect workflows you want to trigger manually, create the skill and its manual-only policy sidecar:
+{% endif %}
 
-```yaml
+```markdown
 ---
 name: deploy
 description: Deploy the application to production
+{% if harness in ["claude", "copilot"] %}
 disable-model-invocation: true
-allowed-tools: Bash(./scripts/deploy.sh *)
+{% endif %}
 ---
 
+{% if harness == "claude" %}
 Deploy $ARGUMENTS to production:
+{% else %}
+Deploy the target specified in the user's request to production. Ask for the target if it is missing.
+{% endif %}
 
 1. Run the test suite
 2. Build the application
@@ -137,54 +170,100 @@ Deploy $ARGUMENTS to production:
 4. Verify the deployment succeeded
 ```
 
-Claude will never suggest running `/deploy` automatically. Only you can trigger it.
+{% if harness == "codex" %}
+Add `agents/openai.yaml` inside the `deploy` skill directory:
 
-Use `user-invocable: false` for background knowledge Claude applies automatically without prompting:
+```yaml
+policy:
+  allow_implicit_invocation: false
+```
+{% endif %}
+
+Use the [native invocation procedure](native-format.md#invoking) to trigger the skill manually. Invocation control does not authorize deployment or grant tool permissions.
+
+{% if harness == "claude" %}
+Use `user-invocable: false` for background knowledge {{ harness_name }} applies automatically without prompting:
+{% else %}
+For automatically discoverable background knowledge, use a skill with no manual-only policy. This does not hide the skill from users; this workflow does not prescribe a model-only recipe for {{ harness_name }}.
+{% endif %}
 
 ```yaml
 ---
 name: api-conventions
 description: API design patterns for this codebase. Apply when writing or reviewing API endpoints.
+{% if harness == "claude" %}
 user-invocable: false
+{% endif %}
 ---
 ```
 
-See [invocation-and-arguments.md](invocation-and-arguments.md) for the full invocation control matrix.
+See [native invocation control](native-format.md#invocation-control) for supported policies.
 
 ## Arguments Pattern
 
+{% if harness == "claude" %}
 For skills that operate on a target, use `$ARGUMENTS` for simple cases and named arguments for clarity:
+{% else %}
+For skills that operate on a target, read inputs from the user's request and ask for missing values before acting:
+{% endif %}
 
 **Simple:**
 
-```yaml
+```markdown
 ---
 name: fix-issue
 description: Fix a GitHub issue
+{% if harness in ["claude", "copilot"] %}
 disable-model-invocation: true
-argument-hint: [issue-number]
+{% endif %}
+{% if harness == "claude" %}
+argument-hint: "[issue-number]"
+{% endif %}
 ---
 
+{% if harness == "claude" %}
 Fix GitHub issue $ARGUMENTS following our coding standards.
+{% else %}
+Fix the GitHub issue identified in the user's request following our coding standards. Ask for the issue number if it is missing.
+{% endif %}
 ```
 
-**Named arguments:**
+{% if harness == "codex" %}
+Add `agents/openai.yaml` inside the `fix-issue` skill directory:
 
 ```yaml
+policy:
+  allow_implicit_invocation: false
+```
+{% endif %}
+
+{% if harness == "claude" %}
+**Named arguments:**
+{% else %}
+**Multiple inputs:**
+{% endif %}
+
+```markdown
 ---
 name: migrate-component
 description: Migrate a component between frameworks
+{% if harness == "claude" %}
 arguments: [component, from, to]
-argument-hint: [component] [from-framework] [to-framework]
+argument-hint: "[component] [from-framework] [to-framework]"
+{% endif %}
 ---
 
+{% if harness == "claude" %}
 Migrate the $component component from $from to $to.
+{% else %}
+Read the component name, source framework, and target framework from the user's request. Ask for any missing inputs, then migrate that component between the specified frameworks.
+{% endif %}
 Preserve all existing behavior and tests.
 ```
 
 ## Consistent Terminology
 
-Choose one term and use it throughout. Inconsistent terminology confuses Claude and reduces quality.
+Choose one term and use it throughout. Inconsistent terminology confuses {{ harness_name }} and reduces quality.
 
 **Good** — consistent usage:
 - Always "API endpoint" (not mixing with "URL", "API route", "path")
@@ -193,7 +272,7 @@ Choose one term and use it throughout. Inconsistent terminology confuses Claude 
 
 **Bad** — inconsistent usage creates confusion:
 - Mix "API routes", "URLs", "paths", "endpoints" — are these the same?
-- Mix "fields", "boxes", "elements", "controls" — Claude must guess
+- Mix "fields", "boxes", "elements", "controls" — {{ harness_name }} must guess
 
 Implementation:
 1. Choose terminology early in skill development
@@ -206,7 +285,7 @@ Provide one default approach with a single escape hatch for edge cases. Avoid of
 
 **Good:**
 
-```markdown
+````markdown
 ## Quick Start
 
 Use pdfplumber for text extraction:
@@ -218,7 +297,7 @@ with pdfplumber.open("file.pdf") as pdf:
 ```
 
 For scanned PDFs requiring OCR, use pdf2image with pytesseract instead.
-```
+````
 
 **Bad** — too many options:
 
@@ -232,11 +311,11 @@ You can use any of these libraries:
 - **pdf2image**: For scanned documents
 ```
 
-Claude must now research and compare all options before starting.
+{{ harness_name }} must now research and compare all options before starting.
 
 ## Progressive Disclosure Pattern
 
-Keep `SKILL.md` concise by linking to reference files. Claude reads them only when needed.
+Keep `SKILL.md` concise by linking to reference files. {{ harness_name }} reads them only when needed.
 
 ```markdown
 ## Advanced Features
@@ -247,13 +326,13 @@ Keep `SKILL.md` concise by linking to reference files. Claude reads them only wh
 **API reference**: See [api-reference.md](api-reference.md)
 ```
 
-Benefits: `SKILL.md` stays under 500 lines, Claude only reads relevant references, token usage scales with task complexity.
+Benefits: `SKILL.md` stays under 500 lines, {{ harness_name }} only reads relevant references, token usage scales with task complexity.
 
 ## Validation Pattern
 
 For skills with validation steps, make validation scripts verbose and specific.
 
-```markdown
+````markdown
 ## Validation
 
 After making changes, validate immediately:
@@ -269,13 +348,13 @@ If validation fails, fix errors before continuing. Validation errors include:
 - **Missing required field**: "Required field 'customer_name' is missing"
 
 Only proceed when validation passes with zero errors.
-```
+````
 
 ## Checklist Pattern
 
-For complex multi-step workflows, provide a checklist Claude can copy and track.
+For complex multi-step workflows, provide a checklist {{ harness_name }} can copy and track.
 
-```markdown
+````markdown
 ## Workflow
 
 Copy this checklist and check off items as you complete them:
@@ -293,7 +372,7 @@ Copy this checklist and check off items as you complete them:
 Run: `python scripts/analyze_form.py input.pdf`
 
 This extracts form fields and saves to `fields.json`.
-```
+````
 
 Benefits: clear progress tracking, prevents skipping steps, easy to resume after interruption.
 
@@ -327,10 +406,17 @@ Benefits: clear progress tracking, prevents skipping steps, easy to resume after
 - `scripts\helper.py` ✗
 - `scripts/helper.py` ✓
 
-**Side-effect skill without `disable-model-invocation: true`:**
-- Deploy, commit, or send skills that Claude can trigger automatically ✗
-- Same skills with `disable-model-invocation: true` so only you trigger them ✓
+{% set manual_policy = 'allow_implicit_invocation: false' if harness == 'codex' else 'disable-model-invocation: true' -%}
+**Side-effect skill without `{{ manual_policy }}`:**
+- Deploy, commit, or send skills that {{ harness_name }} can trigger automatically ✗
+- Same skills with `{{ manual_policy }}` so only you trigger them ✓
 
+{% if harness == "claude" %}
 **Shell injection in documentation without escaping:**
-- Writing `` !`git status` `` in skill content when you mean it as an example ✗
+- Writing <code>!&#96;git status&#96;</code> in skill content when you mean it as an example ✗
 - Writing `` ! `git status` `` (with a space) to show it as documentation ✓
+{% else %}
+**Assuming load-time shell substitution:**
+- Using <code>!&#96;git status&#96;</code> to inject command output during skill loading ✗
+- Instructing {{ harness_name }} to run `git status` during execution with normal permissions ✓
+{% endif %}

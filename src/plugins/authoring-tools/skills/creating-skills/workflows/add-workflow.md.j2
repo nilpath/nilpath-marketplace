@@ -2,17 +2,19 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/workflows-and-validation.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [workflows-and-validation.md](../references/workflows-and-validation.md)
 </required_reading>
 
 <process>
 ## Step 1: Select the Skill
 
-**DO NOT use AskUserQuestion** - there may be many skills.
+{% if harness == "claude" %}
+**DO NOT use {{ ask_user }}** - there may be many skills.
 
+{% endif %}
 ```bash
-ls ~/.claude/skills/
+ls {{ skill_personal_directory }}/
 ```
 
 Present numbered list, ask: "Which skill needs a new workflow?"
@@ -21,8 +23,8 @@ Present numbered list, ask: "Which skill needs a new workflow?"
 
 Read the skill:
 ```bash
-cat ~/.claude/skills/{skill-name}/SKILL.md
-ls ~/.claude/skills/{skill-name}/workflows/ 2>/dev/null
+cat {{ skill_personal_directory }}/{skill-name}/SKILL.md
+ls {{ skill_personal_directory }}/{skill-name}/workflows/ 2>/dev/null
 ```
 
 Determine:
@@ -34,7 +36,7 @@ Report current structure to user.
 
 ## Step 3: Gather Workflow Requirements
 
-Ask using AskUserQuestion or direct question:
+Ask using {{ ask_user }}{% if harness == "claude" %} or a direct question{% endif %}:
 - What should this workflow do?
 - When would someone use it vs existing workflows?
 - What references would it need?
@@ -60,7 +62,7 @@ Create `workflows/{workflow-name}.md`:
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/{relevant-file}.md
+1. [Relevant reference](../references/{relevant-file}.md)
 </required_reading>
 
 <process>

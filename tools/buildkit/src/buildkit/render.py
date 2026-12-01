@@ -8,6 +8,7 @@ from jinja2 import Environment, StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
 
 from .config import HarnessConfig, SourceConfig
+from .toolmap import translate_tools
 
 
 def make_environment() -> Environment:
@@ -58,10 +59,20 @@ def render_text(
     *,
     skill_name: str | None = None,
 ) -> str:
+    def skill_tools(entries: list[str]) -> list[str]:
+        translated, warnings = translate_tools(entries, harness, cfg, kind="skill")
+        if not harness.frontmatter_schema("skill").get("key_for_tools"):
+            return []
+        if warnings:
+            raise ValueError(f"{harness.id} skill tool example: {'; '.join(warnings)}")
+        return translated
+
     context = {
         "harness": harness.id,
         "marketplace": cfg.marketplace,
         **_prose_helpers(harness),
+        "model_map": harness.model_map,
+        "skill_tools": skill_tools,
     }
     if skill_name is not None:
         context["skill_name"] = skill_name
