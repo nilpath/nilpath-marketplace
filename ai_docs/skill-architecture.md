@@ -23,6 +23,38 @@ or renderer logic. Preserve the calling playbook's cadence and stopping rules.
 Follow the native scheduler's instructions for schedule management.
 A rendered instruction is not proof that the capability exists.
 
+### Skill tool examples
+
+`skill_tools([...])` returns a list of native tool entries using the existing
+skill-specific translation policy. It does not emit a frontmatter key or YAML
+formatting. Keep those at the call site, inside the appropriate harness branch:
+
+```jinja
+{% if harness == "claude" %}
+allowed-tools: {{ skill_tools(['shell(gh *)']) | join(', ') }}
+{% endif %}
+```
+
+The helper preserves the configured scope behavior and returns an empty list
+when skill-approval emission is disabled, as it currently is for Copilot and
+Codex. The caller must omit the field on those harnesses rather than emit an
+empty approval field. Translation warnings fail rendering when emission is
+enabled, so examples cannot silently lose requested entries. Unknown canonical
+tools fail as they do in ordinary frontmatter.
+
+### Harness model recommendations
+
+Jinja templates can read `model_map`, the current harness's existing `models.map`.
+For example, `model_map['small']` is either a model string or an ordered fallback
+list; keep that distinction rather than treating a string as a list of characters.
+This exposes configured values directly, without nearest-tier fallback. A missing
+tier fails rendering under `StrictUndefined`.
+
+Creating-skills uses the mapping for its testing guidance and checklist. Present
+the configured models and fallback alternatives as suggestions, ask the user
+which models to test, and wait for their choice. Do not select a fallback
+automatically; availability still depends on the actual CLI/account.
+
 ## Directory Structure
 
 ```mermaid
@@ -89,7 +121,8 @@ The selected skills below require explicit user invocation, not automatic model 
 
 | Skills | Targets | Automatic-invocation control |
 |--------|---------|------------------------------|
-| `creating-agents`, `creating-skills` | Claude only (`targets: [claude]`) | `disable-model-invocation: true` in rendered skill frontmatter |
+| `creating-agents` | Claude only (`targets: [claude]`) | `disable-model-invocation: true` in rendered skill frontmatter |
+| `creating-skills` | Claude, Copilot CLI, Codex | Claude/Copilot frontmatter flag; Codex skill-local policy |
 | `researching`, `planning` | Claude, Copilot CLI, Codex | Claude/Copilot frontmatter flag; Codex skill-local policy |
 
 Sources: [creating-agents](../src/plugins/authoring-tools/skills/creating-agents/SKILL.md.j2), [creating-skills](../src/plugins/authoring-tools/skills/creating-skills/SKILL.md.j2), [researching](../src/plugins/engineering-workflow/skills/researching/SKILL.md.j2), and [planning](../src/plugins/engineering-workflow/skills/planning/SKILL.md.j2).
@@ -114,6 +147,8 @@ policy:
 See the [researching metadata template](../src/plugins/engineering-workflow/skills/researching/agents/openai.yaml.j2) and [planning metadata template](../src/plugins/engineering-workflow/skills/planning/agents/openai.yaml.j2). This metadata configures skill invocation; it is not a standalone plugin agent.
 
 Explicit commands are `/authoring-tools:creating-agents` and `/authoring-tools:creating-skills` on Claude. For researching/planning, use `/engineering-workflow:researching` or `/engineering-workflow:planning` on Claude, `/researching` or `/planning` on Copilot, and `$researching` or `$planning` on Codex. Researching shows the planning command at handoff and stops rather than invoking planning automatically.
+
+Creating-skills uses `$creating-skills` on Codex and the registered command shown by `/skills` on Copilot CLI. It authors for the running client only. Personal and project destinations come from harness `prose.skill_personal_directory` and `prose.skill_project_directory`; native instructional examples use explicit Jinja branches in its native-format reference. Model testing recommendations read the exposed `model_map`. Ordinary authored skills use native files; declared repository source ownership takes precedence. The authored skill's policy is chosen independently from the manual-only authoring workflow.
 
 **Copilot CLI caveat:** The shared Copilot output retains the flag, prioritizing automatic-invocation enforcement over known CLI manual-invocation issues. [github/copilot-cli#4438](https://github.com/github/copilot-cli/issues/4438) reports explicit requests failing with `Skill not found`; [github/copilot-cli#4637](https://github.com/github/copilot-cli/issues/4637) reports slash-command instructions loading while a separate lookup emits that error. These reports describe different runtime paths: the configuration expresses manual-only intent, but does not guarantee successful explicit invocation in every CLI version.
 

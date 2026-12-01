@@ -2,15 +2,15 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/skill-structure.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
 </required_reading>
 
 <process>
 ## Step 1: Select the Skill
 
 ```bash
-ls ~/.claude/skills/
+ls {{ skill_personal_directory }}/
 ```
 
 Present numbered list, ask: "Which skill needs a new reference?"
@@ -18,8 +18,8 @@ Present numbered list, ask: "Which skill needs a new reference?"
 ## Step 2: Analyze Current Structure
 
 ```bash
-cat ~/.claude/skills/{skill-name}/SKILL.md
-ls ~/.claude/skills/{skill-name}/references/ 2>/dev/null
+cat {{ skill_personal_directory }}/{skill-name}/SKILL.md
+ls {{ skill_personal_directory }}/{skill-name}/references/ 2>/dev/null
 ```
 
 Determine:

@@ -85,7 +85,9 @@ unscoped source shell to a newly enabled blanket approval. See
 | `{{ todo }}` | "the `TodoWrite` tool" | "the todo list" / "the plan tool (`update_plan`)" |
 | `{{ ask_user }}` | "the `AskUserQuestion` tool" | "a direct chat question to the user (…)" |
 
-A plugin with zero components for a harness is skipped entirely in that harness's `dist/` tree and registry (e.g. authoring-tools exists only under `dist/claude/`).
+A plugin with zero components for a harness is skipped entirely in that harness's `dist/` tree and registry. Authoring-tools now targets all three harnesses through creating-skills; creating-agents remains Claude-only. Committed installation output changes only during release preparation.
+
+Creating-skills uses `prose.skill_project_directory` and `prose.skill_personal_directory` for native authoring destinations. Native teaching examples use explicit Jinja branches, not a frontmatter-example renderer. `skill_root` still means the installed skill's resource root.
 
 ## Common Tasks
 

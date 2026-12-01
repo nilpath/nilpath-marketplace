@@ -16,7 +16,7 @@ from buildkit.fm import (
     split_document,
 )
 from buildkit.toolmap import parse_entry, resolve_model_tier, split_tool_list, translate_tools
-from buildkit.render import make_environment
+from buildkit.render import make_environment, render_text
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -507,11 +507,50 @@ class TestProseHelpers:
         ) == "CLAUDE one, two\n"
 
 
+class TestSkillToolsHelper:
+    @pytest.mark.parametrize(
+        ("harness_id", "expected"),
+        [("claude", '["Bash(gh *)"]'), ("copilot", "[]"), ("codex", "[]")],
+    )
+    def test_values_only_and_approval_gates(self, cfg, harness_id, expected):
+        assert render_text(
+            make_environment(), "{{ skill_tools(['shell(gh *)']) | tojson }}",
+            cfg.harnesses[harness_id], cfg,
+        ) == expected
+
+    def test_uses_complete_skill_policy_and_preserves_scopes(self, cfg):
+        harness = HarnessConfig("claude", deepcopy(cfg.harnesses["claude"].raw))
+        harness.raw["frontmatter"]["skill"]["tools"] = {
+            "map": {"shell": "Command"},
+            "keep_scopes": True,
+            "scoped_only": ["shell"],
+        }
+        assert render_text(
+            make_environment(), "{{ skill_tools(['shell(gh *)']) | join(', ') }}",
+            harness, cfg,
+        ) == "Command(gh *)"
+        for entry, error in (
+            ("shell", "requires a scope"),
+            ("file-read", "not mapped"),
+            ("not-a-tool", "unknown canonical tool"),
+        ):
+            with pytest.raises(ValueError, match=error):
+                render_text(
+                    make_environment(), "{{ skill_tools(['" + entry + "']) }}",
+                    harness, cfg,
+                )
+
+
 class TestEmptyPluginTrees:
-    def test_authoring_tools_only_in_claude_tree(self, tmp_path):
+    def test_plugin_with_no_matching_components_is_omitted(self, tmp_path):
         import json
 
-        build(REPO_ROOT, out_root=tmp_path)
+        shutil.copytree(REPO_ROOT / "src", tmp_path / "src")
+        skill = tmp_path / "src/plugins/authoring-tools/skills/creating-skills/SKILL.md.j2"
+        skill.write_text(
+            skill.read_text().replace("targets: [claude, copilot, codex]", "targets: [claude]")
+        )
+        build(tmp_path)
         assert (tmp_path / "dist/claude/plugins/authoring-tools/skills").is_dir()
         assert not (tmp_path / "dist/copilot/plugins/authoring-tools").exists()
         assert not (tmp_path / "dist/codex/plugins/authoring-tools").exists()

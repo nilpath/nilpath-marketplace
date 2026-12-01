@@ -1,5 +1,5 @@
 <golden_rule>
-Show your skill to someone with minimal context and ask them to follow the instructions. If they're confused, Claude will likely be too.
+Show your skill to someone with minimal context and ask them to follow the instructions. If they're confused, {{ harness_name }} will likely be too.
 </golden_rule>
 
 <overview>
@@ -8,14 +8,14 @@ Clarity and directness are fundamental to effective skill authoring. Clear instr
 
 <guidelines>
 <contextual_information>
-Give Claude contextual information that frames the task:
+Give {{ harness_name }} contextual information that frames the task:
 
 - What the task results will be used for
 - What audience the output is meant for
 - What workflow the task is part of
 - The end goal or what successful completion looks like
 
-Context helps Claude make better decisions and produce more appropriate outputs.
+Context helps {{ harness_name }} make better decisions and produce more appropriate outputs.
 
 <example>
 ```xml
@@ -27,7 +27,7 @@ This analysis will be presented to investors who value transparency and actionab
 </contextual_information>
 
 <specificity>
-Be specific about what you want Claude to do. If you want code only and nothing else, say so.
+Be specific about what you want {{ harness_name }} to do. If you want code only and nothing else, say so.
 
 **Vague**: "Help with the report"
 **Specific**: "Generate a markdown report with three sections: Executive Summary, Key Findings, Recommendations"
@@ -51,7 +51,7 @@ Provide instructions as sequential steps. Use numbered lists or bullet points.
 </workflow>
 ```
 
-Sequential steps create clear expectations and reduce the chance Claude skips important operations.
+Sequential steps create clear expectations and reduce the chance {{ harness_name }} skips important operations.
 </sequential_steps>
 </guidelines>
 
@@ -59,7 +59,7 @@ Sequential steps create clear expectations and reduce the chance Claude skips im
 <unclear_example>
 ```xml
 <quick_start>
-Please remove all personally identifiable information from these customer feedback messages: {{FEEDBACK_DATA}}
+Please remove all personally identifiable information from these customer feedback messages: {% raw %}{{FEEDBACK_DATA}}{% endraw %}
 </quick_start>
 ```
 
@@ -87,7 +87,7 @@ Anonymize customer feedback for quarterly review presentation.
 6. Output only the processed messages, separated by "---"
 </instructions>
 
-Data to process: {{FEEDBACK_DATA}}
+Data to process: {% raw %}{{FEEDBACK_DATA}}{% endraw %}
 </quick_start>
 
 <success_criteria>
@@ -115,7 +115,7 @@ The clear version:
 - Specifies edge cases (product names, no PII found)
 - Includes success criteria
 
-The unclear version leaves all these decisions to Claude, increasing the chance of misalignment with expectations.
+The unclear version leaves all these decisions to {{ harness_name }}, increasing the chance of misalignment with expectations.
 </key_differences>
 
 <show_dont_just_tell>
@@ -132,7 +132,7 @@ Generate commit messages in conventional format with type, scope, and descriptio
 </telling_example>
 
 <showing_example>
-```xml
+````xml
 <commit_message_format>
 Generate commit messages following these examples:
 
@@ -160,7 +160,7 @@ Use UTC timestamps consistently across report generation
 
 Follow this style: type(scope): brief description, then detailed explanation.
 </commit_message_format>
-```
+````
 </showing_example>
 
 <why_showing_works>
@@ -170,7 +170,7 @@ Examples communicate nuances that text descriptions can't:
 - Level of detail
 - Pattern across multiple cases
 
-Claude learns patterns from examples more reliably than from descriptions.
+{{ harness_name }} learns patterns from examples more reliably than from descriptions.
 </why_showing_works>
 </show_dont_just_tell>
 
@@ -189,7 +189,7 @@ Eliminate words and phrases that create ambiguity or leave decisions open.
 ❌ **"Generally..."** - When are exceptions allowed?
 ✅ **"Always... except when..."** - Clear rule with explicit exceptions
 
-❌ **"Consider..."** - Should Claude always do this or only sometimes?
+❌ **"Consider..."** - Should {{ harness_name }} always do this or only sometimes?
 ✅ **"If X, then Y"** or **"Always..."** - Clear conditions
 </ambiguous_phrases>
 
@@ -202,7 +202,7 @@ You should probably validate the output and try to fix any errors.
 ```
 
 ✅ **Clear**:
-```xml
+````xml
 <validation>
 Always validate output before proceeding:
 
@@ -212,13 +212,13 @@ python scripts/validate.py output_dir/
 
 If validation fails, fix errors and re-validate. Only proceed when validation passes with zero errors.
 </validation>
-```
+````
 </example>
 </avoid_ambiguity>
 
 <define_edge_cases>
 <principle>
-Anticipate edge cases and define how to handle them. Don't leave Claude guessing.
+Anticipate edge cases and define how to handle them. Don't leave {{ harness_name }} guessing.
 </principle>
 
 <without_edge_cases>
@@ -236,7 +236,7 @@ Extract email addresses from the text file and save to a JSON array.
 </without_edge_cases>
 
 <with_edge_cases>
-```xml
+````xml
 <quick_start>
 Extract email addresses from the text file and save to a JSON array.
 
@@ -256,7 +256,7 @@ Extract email addresses from the text file and save to a JSON array.
 ```
 </example_output>
 </quick_start>
-```
+````
 </with_edge_cases>
 </define_edge_cases>
 
@@ -274,7 +274,7 @@ Generate a report with the analysis results.
 </vague_format>
 
 <specific_format>
-```xml
+````xml
 <output_format>
 Generate a markdown report with this exact structure:
 
@@ -304,13 +304,13 @@ Generate a markdown report with this exact structure:
 - Provide 2-4 recommendations
 - Include appendix with source data
 </output_format>
-```
+````
 </specific_format>
 </output_format_specification>
 
 <decision_criteria>
 <principle>
-When Claude must make decisions, provide clear criteria.
+When {{ harness_name }} must make decisions, provide clear criteria.
 </principle>
 
 <no_criteria>
@@ -347,7 +347,7 @@ Analyze the data and select appropriate visualization:
 </workflow>
 ```
 
-**Benefits**: Claude has objective criteria for making the decision rather than guessing.
+**Benefits**: {{ harness_name }} has objective criteria for making the decision rather than guessing.
 </with_criteria>
 </decision_criteria>
 
@@ -399,7 +399,7 @@ The report should include financial data, customer metrics, and market analysis.
 
 <success_criteria>
 <principle>
-Define what success looks like. How will Claude know it succeeded?
+Define what success looks like. How will {{ harness_name }} know it succeeded?
 </principle>
 
 <without_success_criteria>
@@ -445,7 +445,7 @@ Test your instructions by asking: "Could I hand these instructions to a junior d
 5. Test with someone who doesn't have your context
 6. Iterate based on their questions and confusion
 
-If a human with minimal context struggles, Claude will too.
+If a human with minimal context struggles, {{ harness_name }} will too.
 </testing_process>
 </testing_clarity>
 
@@ -489,7 +489,7 @@ Write a function to process user input.
 ```
 
 ✅ **Clear**:
-```xml
+````xml
 <quick_start>
 <function_specification>
 Write a Python function with this signature:
@@ -526,6 +526,6 @@ def process_user_input(raw_input: str) -> dict:
 - Docstring included
 </success_criteria>
 </quick_start>
-```
+````
 </example>
 </practical_examples>

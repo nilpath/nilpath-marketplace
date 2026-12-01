@@ -2,7 +2,7 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/skill-structure.md
+1. [skill-structure.md](../references/skill-structure.md)
 </required_reading>
 
 <purpose>
@@ -15,7 +15,7 @@ Skills contain claims about external things: APIs, CLI tools, frameworks, servic
 ## Step 1: Select the Skill
 
 ```bash
-ls ~/.claude/skills/
+ls {{ skill_personal_directory }}/
 ```
 
 Present numbered list, ask: "Which skill should I verify for accuracy?"
@@ -24,19 +24,19 @@ Present numbered list, ask: "Which skill should I verify for accuracy?"
 
 Read the entire skill (SKILL.md + workflows/ + references/):
 ```bash
-cat ~/.claude/skills/{skill-name}/SKILL.md
-cat ~/.claude/skills/{skill-name}/workflows/*.md 2>/dev/null
-cat ~/.claude/skills/{skill-name}/references/*.md 2>/dev/null
+cat {{ skill_personal_directory }}/{skill-name}/SKILL.md
+cat {{ skill_personal_directory }}/{skill-name}/workflows/*.md 2>/dev/null
+cat {{ skill_personal_directory }}/{skill-name}/references/*.md 2>/dev/null
 ```
 
 Categorize by primary dependency type:
 
 | Type | Examples | Verification Method |
 |------|----------|---------------------|
-| **API/Service** | manage-stripe, manage-gohighlevel | Context7 + WebSearch |
+| **API/Service** | manage-stripe, manage-gohighlevel | Context7 + {% if harness == "claude" %}WebSearch{% else %}the available web-search tool{% endif %} |
 | **CLI Tools** | build-macos-apps (xcodebuild, swift) | Run commands |
 | **Framework** | build-iphone-apps (SwiftUI, UIKit) | Context7 for docs |
-| **Integration** | setup-stripe-payments | WebFetch + Context7 |
+| **Integration** | setup-stripe-payments | {% if harness == "claude" %}WebFetch{% else %}the available web-fetch tool{% endif %} + Context7 |
 | **Pure Process** | create-agent-skills | No external deps |
 
 Report: "This skill is primarily [type]-based. I'll verify using [method]."
@@ -83,10 +83,24 @@ which {tool-name}
 
 ### For API/Service Skills
 Use Context7 to fetch current documentation:
+{% if harness == "claude" %}
 ```
-mcp__context7__resolve-library-id: {service-name}
-mcp__context7__get-library-docs: {library-id}, topic: {relevant-topic}
+mcp__context7__resolve-library-id: {libraryName: "{service-name}", query: "{relevant-topic}"}
+mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{relevant-topic}"}
 ```
+{% else %}
+```
+Context7 resolve-library-id: {libraryName: "{service-name}", query: "{relevant-topic}"}
+Context7 query-docs: {libraryId: "{selected-library-id}", query: "{relevant-topic}"}
+```
+{% if harness == "copilot" %}
+Use the full server-qualified identifiers for these Context7 tools from Copilot CLI's available tool catalog.
+{% elif harness == "codex" %}
+Use the advertised namespace and callable name for each Context7 tool.
+{% endif %}
+{% endif %}
+
+For these Context7 examples, use the selected library ID returned by `resolve-library-id` in the documentation query. Confirm the installed server's tool names and schemas before calling them.
 
 Compare skill's documented patterns against current docs:
 - Are endpoints still valid?
@@ -95,10 +109,17 @@ Compare skill's documented patterns against current docs:
 
 ### For Framework Skills
 Use Context7:
+{% if harness == "claude" %}
 ```
-mcp__context7__resolve-library-id: {framework-name}
-mcp__context7__get-library-docs: {library-id}, topic: {specific-api}
+mcp__context7__resolve-library-id: {libraryName: "{framework-name}", query: "{specific-api}"}
+mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{specific-api}"}
 ```
+{% else %}
+```
+Context7 resolve-library-id: {libraryName: "{framework-name}", query: "{specific-api}"}
+Context7 query-docs: {libraryId: "{selected-library-id}", query: "{specific-api}"}
+```
+{% endif %}
 
 Check:
 - Are documented APIs still current?
@@ -106,9 +127,9 @@ Check:
 - Are there newer recommended approaches?
 
 ### For Integration Skills
-WebSearch for recent changes:
+{% if harness == "claude" %}WebSearch{% else %}Use the available web-search tool{% endif %} for recent changes:
 ```
-"[service name] API changes 2026"
+"[service name] API changes [current year]"
 "[service name] breaking changes"
 "[service name] deprecated endpoints"
 ```
@@ -116,7 +137,7 @@ WebSearch for recent changes:
 Then Context7 for current SDK patterns.
 
 ### For Services with Status Pages
-WebFetch official docs/changelog if available.
+{% if harness == "claude" %}WebFetch{% else %}Use the available web-fetch tool for{% endif %} official docs/changelog if available.
 
 ## Step 5: Generate Freshness Report
 
@@ -182,15 +203,22 @@ which {tool} && {tool} --version
 ```
 
 **Context7 pattern for any library:**
+{% if harness == "claude" %}
 ```
-1. resolve-library-id: "{library-name}"
-2. get-library-docs: "{id}", topic: "{specific-feature}"
+1. mcp__context7__resolve-library-id: {libraryName: "{library-name}", query: "{specific-feature}"}
+2. mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{specific-feature}"}
 ```
+{% else %}
+```
+1. Context7 resolve-library-id: {libraryName: "{library-name}", query: "{specific-feature}"}
+2. Context7 query-docs: {libraryId: "{selected-library-id}", query: "{specific-feature}"}
+```
+{% endif %}
 
-**WebSearch patterns:**
-- Breaking changes: "{service} breaking changes 2026"
+**{% if harness == "claude" %}WebSearch{% else %}Web-search tool{% endif %} patterns:**
+- Breaking changes: "{service} breaking changes [current year]"
 - Deprecations: "{service} deprecated API"
-- Current best practices: "{framework} best practices 2026"
+- Current best practices: "{framework} best practices [current year]"
 </verification_shortcuts>
 
 <success_criteria>

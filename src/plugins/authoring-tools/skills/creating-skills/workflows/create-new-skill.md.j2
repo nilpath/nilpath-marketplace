@@ -3,9 +3,9 @@
 ## Required Reading
 
 Read these reference files before starting:
-1. references/recommended-structure.md
-2. references/skill-structure.md
-3. references/core-principles.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
+3. [core-principles.md](../references/core-principles.md)
 
 ## Process
 
@@ -18,7 +18,7 @@ Read these reference files before starting:
 **If user just invoked skill without context:**
 → Ask what they want to build
 
-#### Using AskUserQuestion
+#### Using {{ ask_user }}
 
 Ask 2-4 domain-specific questions based on actual gaps. Each question should:
 - Have specific options with descriptions
@@ -29,7 +29,7 @@ Example questions:
 - "What specific operations should this skill handle?" (with options based on domain)
 - "Should this also handle [related thing] or stay focused on [core thing]?"
 - "What should the user see when successful?"
-- "Should Claude invoke this automatically, or should you trigger it manually?" (→ determines `disable-model-invocation`)
+- "Should {{ harness_name }} invoke this automatically, or should you trigger it manually?" (→ determines {% if harness == "codex" %}`policy.allow_implicit_invocation` in skill-local `agents/openai.yaml`{% else %}`disable-model-invocation`{% endif %})
 
 #### Decision Gate
 
@@ -43,7 +43,7 @@ Options:
 
 ### Step 2: Research Trigger (If External API)
 
-**When external service detected**, ask using AskUserQuestion:
+**When external service detected**, ask using {{ ask_user }}:
 "This involves [service name] API. Would you like me to research current endpoints and patterns before building?"
 
 Options:
@@ -52,19 +52,29 @@ Options:
 
 If research requested:
 - Use Context7 MCP to fetch current library documentation
-- Or use WebSearch for recent API documentation
+- Or use {% if harness == "claude" %}WebSearch{% else %}the available web-search tool{% endif %} for recent API documentation
 - Focus on 2024-2026 sources
 - Store findings for use in content generation
 
 ### Step 3: Choose Invocation Mode
 
-Ask whether Claude should be able to invoke this skill automatically:
+Ask whether {{ harness_name }} should be able to invoke this skill automatically:
 
-**Claude-invoked (default):** Claude loads the skill when relevant. Use for reference content, guidelines, domain knowledge.
+**{{ harness_name }}-invoked (default):** {{ harness_name }} loads the skill when relevant. Use for reference content, guidelines, domain knowledge.
 
+{% if harness == "claude" %}
 **Manual-only** (`disable-model-invocation: true`): Only you trigger it with `/skill-name`. Use for side-effect workflows (deploy, commit, send messages, destructive operations).
 
-**Background-only** (`user-invocable: false`): Claude applies it automatically but it's hidden from the `/` menu. Use for always-on conventions and style guides.
+**Background-only** (`user-invocable: false`): {{ harness_name }} applies it automatically but it's hidden from the `/` menu. Use for always-on conventions and style guides.
+{% elif harness == "copilot" %}
+**Manual-only** (`disable-model-invocation: true`): Only you trigger it with its registered slash command. Use for side-effect workflows (deploy, commit, send messages, destructive operations).
+
+**Background-only:** This workflow does not prescribe a model-only recipe for {{ harness_name }}. If requested, explain the limitation rather than substituting another mode.
+{% elif harness == "codex" %}
+**Manual-only** (`allow_implicit_invocation: false` under `policy` in skill-local `agents/openai.yaml`): Only you trigger it with `$skill-name` or the skill picker. Use for side-effect workflows (deploy, commit, send messages, destructive operations).
+
+**Background-only:** This workflow does not prescribe a model-only recipe for {{ harness_name }}. If requested, explain the limitation rather than substituting another mode.
+{% endif %}
 
 ### Step 4: Decide Structure
 
@@ -97,18 +107,18 @@ Factors favoring router pattern:
 - Same code runs across invocations (deploy, setup, API calls)
 - Operations are error-prone when rewritten each time
 
-See references/recommended-structure.md for templates.
+See [recommended structure](../references/recommended-structure.md) for templates.
 
 ### Step 5: Create Directory
 
 ```bash
-mkdir -p ~/.claude/skills/{skill-name}
+mkdir -p {{ skill_personal_directory }}/{skill-name}
 # If complex:
-mkdir -p ~/.claude/skills/{skill-name}/workflows
-mkdir -p ~/.claude/skills/{skill-name}/references
+mkdir -p {{ skill_personal_directory }}/{skill-name}/workflows
+mkdir -p {{ skill_personal_directory }}/{skill-name}/references
 # If needed:
-mkdir -p ~/.claude/skills/{skill-name}/templates
-mkdir -p ~/.claude/skills/{skill-name}/scripts
+mkdir -p {{ skill_personal_directory }}/{skill-name}/templates
+mkdir -p {{ skill_personal_directory }}/{skill-name}/scripts
 ```
 
 ### Step 6: Write SKILL.md
@@ -141,7 +151,7 @@ For each workflow file:
 ## Required Reading
 
 Read these reference files before starting:
-1. references/relevant-file.md
+1. [relevant-file.md](../references/relevant-file.md)
 
 ## Process
 
@@ -172,19 +182,31 @@ Check:
 - [ ] `name` matches directory (lowercase-with-hyphens)
 - [ ] `description` says what it does AND when to use it (third person)
 - [ ] Body uses markdown headings — no XML tags
+{% if harness in ["claude", "copilot"] %}
 - [ ] `disable-model-invocation: true` set if skill has side effects
+{% elif harness == "codex" %}
+- [ ] `allow_implicit_invocation: false` set under `policy` in skill-local `agents/openai.yaml` if skill has side effects
+{% endif %}
 - [ ] All referenced files exist
 - [ ] `SKILL.md` under 500 lines
+{% if harness == "claude" %}
 - [ ] No separate `.claude/commands/` file created (the skill name IS the slash command)
+{% elif harness == "copilot" %}
+- [ ] No separate command file created to invoke the skill (use its registered slash command)
+{% elif harness == "codex" %}
+- [ ] No separate command file created to invoke the skill (use `$skill-name` or the skill picker)
+{% endif %}
 
 ### Step 10: Test
 
-Invoke the skill and observe:
+Use the native guide's [invocation procedure](../references/native-format.md#invoking) in a fresh session and observe:
 - Does it load when expected (or stay hidden as intended)?
 - Does it ask the right intake question?
 - Does it load the right workflow?
 - Does the workflow load the right references?
 - Does output match expectations?
+- Does a manual-only skill stay unloaded on an implicit request?
+- Does a harmless script require the expected permission and stop on denial?
 
 Iterate based on real usage, not assumptions.
 
@@ -192,7 +214,13 @@ Iterate based on real usage, not assumptions.
 
 Skill is complete when:
 - [ ] Requirements gathered with appropriate questions
+{% if harness == "claude" %}
 - [ ] Invocation mode chosen (`disable-model-invocation`, `user-invocable`, or default)
+{% elif harness == "copilot" %}
+- [ ] Invocation mode chosen (`disable-model-invocation` or default)
+{% elif harness == "codex" %}
+- [ ] Invocation mode chosen (`policy.allow_implicit_invocation` in skill-local `agents/openai.yaml` or default)
+{% endif %}
 - [ ] API research done if external service involved
 - [ ] Directory structure correct
 - [ ] `SKILL.md` has valid frontmatter

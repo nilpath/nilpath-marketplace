@@ -24,9 +24,10 @@ Domain expertise skills:
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/core-principles.md
-3. references/use-xml-tags.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [core-principles.md](../references/core-principles.md)
+3. [Skill structure](../references/skill-structure.md)
+4. [Native format](../references/native-format.md)
 </required_reading>
 
 <process>
@@ -52,7 +53,7 @@ Get specific: "Python games" or "Python games with Pygame specifically"?
 
 Explain:
 ```
-Domain expertise skills go in: ~/.claude/skills/expertise/{domain-name}/
+Domain expertise skills go in: {{ skill_personal_directory }}/expertise/{domain-name}/
 
 These are comprehensive BUILD skills that:
 - Execute tasks (build, debug, optimize, ship)
@@ -61,7 +62,7 @@ These are comprehensive BUILD skills that:
 - Can be loaded by other skills for domain knowledge
 
 Name suggestion: {suggested-name}
-Location: ~/.claude/skills/expertise/{suggested-name}/
+Location: {{ skill_personal_directory }}/expertise/{suggested-name}/
 ```
 
 Confirm or adjust name.
@@ -135,10 +136,24 @@ For EACH major library/tool/pattern found:
 ### Documentation Sources
 
 Use Context7 MCP when available:
+{% if harness == "claude" %}
 ```
-mcp__context7__resolve-library-id: {library-name}
-mcp__context7__get-library-docs: {library-id}
+mcp__context7__resolve-library-id: {libraryName: "{library-name}", query: "{documentation-question}"}
+mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{documentation-question}"}
 ```
+{% else %}
+```
+Context7 resolve-library-id: {libraryName: "{library-name}", query: "{documentation-question}"}
+Context7 query-docs: {libraryId: "{selected-library-id}", query: "{documentation-question}"}
+```
+{% if harness == "copilot" %}
+Use the full server-qualified identifiers for these Context7 tools from Copilot CLI's available tool catalog.
+{% elif harness == "codex" %}
+Use the advertised namespace and callable name for each Context7 tool.
+{% endif %}
+{% endif %}
+
+Use the selected library ID returned by `resolve-library-id` in the documentation query. Confirm the installed server's tool names and schemas before calling them.
 
 Focus on official docs, not tutorials.
 
@@ -199,7 +214,7 @@ references/
 
 Domain expertise skills use router pattern with essential principles:
 
-```yaml
+````markdown
 ---
 name: build-{domain-name}
 description: Build {domain things} from scratch through shipping. Full lifecycle - build, debug, test, optimize, ship. {Any specific constraints like "CLI-only, no IDE"}.
@@ -296,7 +311,7 @@ All in `workflows/`:
 | optimize-performance.md | Profile and speed up |
 | ship-{thing}.md | Deploy/distribute |
 </workflows_index>
-```
+````
 
 ## Step 7: Write Workflows
 
@@ -304,14 +319,14 @@ For EACH workflow identified in Step 3:
 
 ### Workflow Template
 
-```markdown
+````markdown
 # Workflow: {Workflow Name}
 
 <required_reading>
 **Read these reference files NOW before {doing the task}:**
-1. references/{relevant-file}.md
-2. references/{another-relevant-file}.md
-3. references/{third-relevant-file}.md
+1. [Relevant reference](../references/{relevant-file}.md)
+2. [Another reference](../references/{another-relevant-file}.md)
+3. [Third reference](../references/{third-relevant-file}.md)
 </required_reading>
 
 <process>
@@ -352,7 +367,7 @@ A well-{completed task}:
 - Tests pass
 - Feels {native/professional/correct}
 </success_criteria>
-```
+````
 
 **Key workflow characteristics:**
 - Starts with required_reading (which references to load)
@@ -367,7 +382,7 @@ For EACH reference file identified in Step 5:
 
 ### Structure Template
 
-```xml
+````xml
 <overview>
 Brief introduction to this domain area
 </overview>
@@ -430,7 +445,7 @@ Brief introduction to this domain area
 **Linux:** [considerations]
 **Mobile:** [if applicable]
 </platform_considerations>
-```
+````
 
 ### Quality Standards
 
@@ -499,21 +514,21 @@ Test both use cases:
 
 ```bash
 # Create structure
-mkdir -p ~/.claude/skills/expertise/{domain-name}
-mkdir -p ~/.claude/skills/expertise/{domain-name}/workflows
-mkdir -p ~/.claude/skills/expertise/{domain-name}/references
+mkdir -p {{ skill_personal_directory }}/expertise/{domain-name}
+mkdir -p {{ skill_personal_directory }}/expertise/{domain-name}/workflows
+mkdir -p {{ skill_personal_directory }}/expertise/{domain-name}/references
 
 # Write SKILL.md
 # Write all workflow files
 # Write all reference files
 
 # Verify structure
-ls -R ~/.claude/skills/expertise/{domain-name}
+ls -R {{ skill_personal_directory }}/expertise/{domain-name}
 ```
 
 ## Step 11: Document in create-plans
 
-Update `~/.claude/skills/create-plans/SKILL.md` to reference this new domain:
+Update `{{ skill_personal_directory }}/create-plans/SKILL.md` to reference this new domain:
 
 Add to the domain inference table:
 ```markdown
@@ -573,7 +588,7 @@ Domain expertise skill is complete when:
 - [ ] Anti-patterns documented throughout
 - [ ] Full lifecycle covered (build → debug → test → optimize → ship)
 - [ ] Platform-specific considerations included
-- [ ] Located in ~/.claude/skills/expertise/{domain-name}/
+- [ ] Located in {{ skill_personal_directory }}/expertise/{domain-name}/
 - [ ] Referenced in create-plans domain inference table
 - [ ] Passes dual-purpose test: Can be invoked directly AND loaded for knowledge
 - [ ] User can build something professional from scratch through shipping
