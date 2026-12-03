@@ -12,13 +12,19 @@ The prose alongside the scratch type sketch. Keep it proportionate to the change
 
 *Show current and desired behavior in a concrete example.*
 
+*Then show the boundary view per [change views](../../nstack-flow/references/change-views.md).*
+
 ## Change map
 
 *Name the actual files and functions to change, why each changes, and the scope excluded from this proposal. Do not describe illustrative edits as already applied.*
 
+*Add the structure view per change views.*
+
 ## Shape
 
 *The recommended architecture. Data structures first. Then how data flows through the signatures. Name the load-bearing decisions. State which invariants are encoded in types, where validation lives, and what the system deliberately does not do. Judge interface depth explicitly. State what complexity the public surface hides, what remains exposed to callers, and why the interface is no larger than needed. Cite the principle behind each decision (e.g., `per boundary-discipline`). Don't restate it.*
+
+*Put the data view per change views before the type sketch.*
 
 *Include the central illustrative diff. Keep it in scratch, not product files.*
 

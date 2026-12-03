@@ -62,11 +62,13 @@ Compact proposals avoid only unnecessary preapproval architecture fan-out. They 
 
 For substantial changes, present:
 
-1. Current and desired behavior, with caller usage.
-2. The actual files and functions to change, and why.
-3. Proposed data and interface shapes, with the central illustrative diff.
+1. Current and desired behavior, with caller usage and the boundary view.
+2. The actual files and functions to change, and why, with the structure view.
+3. Proposed data and interface shapes, with the data view and the central illustrative diff.
 4. The smallest approach, alternatives, tradeoffs, and excluded cleanup.
 5. Observable checks and known verification limits.
+
+Choose and draw the views per [change views](change-views.md).
 
 Combine design and execution planning into this proposal. The throughput checkpoint remains execution planning, not user approval. The coordinator presents one default sign-off, not a second checkpoint inside each helper.
 

@@ -72,6 +72,8 @@ Scheduling wording follows the harness's native mechanism. Claude uses `/loop`, 
 
 Pause and pickup preserve work within the user's commit limits and recover existing authority. Cleanup retains the upstream audit/prune sequence, but exact destructive targets and possible data loss require explicit approval. Host-managed worktrees use supported lifecycle tools; current/main workspaces are protected. The upstream audit's Cursor-derived chat information is advisory, not proof of a nstack session's current activity.
 
+Multi-phase plans add Appendix E, the change views. [Change views](skills/nstack-flow/references/change-views.md) owns their rules.
+
 ## Implementation sign-off
 
 An ordinary code-changing request to `nstack-flow` now ends its design turn with a proposal. Review the intended behavior, actual edit locations, proposed shape, exclusions, and checks before approving implementation. A same-function bug fix gets a short cause, edit, and check proposal without mandatory architecture fan-out. Approval covers execution and corrective review fixes within that scope, not permission for every edit.
