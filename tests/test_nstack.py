@@ -498,6 +498,7 @@ def test_scripts_are_executable(harness):
         root / HOOK_DIRS[harness] / "nstack_config.py",
         root / "skills" / "nstack-flow" / "scripts" / "publish_draft.py",
         root / "skills" / "nstack-flow" / "scripts" / "reply_thread.py",
+        root / "skills" / "nstack-flow" / "scripts" / "fetch_nstack_trunk.py",
         root / "skills" / "nstack-flow" / "scripts" / "watch-pr" / "watch_pr.py",
         root / "skills" / "nstack-flow" / "scripts" / "orch" / "orch.py",
         root / "skills" / "nstack-flow" / "scripts" / "worktree-audit.sh",
@@ -514,6 +515,7 @@ def test_converted_helpers_use_only_stdlib_and_run_without_site_packages(harness
         ("orch/orch.py", ["--help"], 0),
         ("watch-pr/watch_pr.py", ["--help"], 0),
         ("reply_thread.py", ["--help"], 0),
+        ("fetch_nstack_trunk.py", ["--help"], 0),
     )
     for name, args, expected_exit in cases:
         path = scripts / name
@@ -930,8 +932,8 @@ def test_method_outcomes_do_not_manufacture_authority_or_evidence(harness):
     assert "Use isolated local workers/worktrees" in orchestrate
     assert "Marking ready and merging remain the operator's actions" in orchestrate
     plan = (flow / "playbooks" / "multi-phase-plan.md").read_text()
-    assert f"contents/dist/{harness}/plugins/nstack/skills/nstack-flow/playbooks/<execution playbook>.md?ref=main" in plan
-    assert 'Accept: application/vnd.github.raw+json' in plan
+    assert f'fetch_nstack_trunk.py" --harness {harness} skills/nstack-flow/playbooks/<execution playbook>.md' in plan
+    assert "--ignore-env-token" in plan
     assert "If a required read fails, stop" in plan
     assert "git show origin/main:<control skill path>" in plan
     if harness != "claude":
