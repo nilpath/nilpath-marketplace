@@ -2,7 +2,7 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/using-scripts.md
+1. [using-scripts.md](../references/using-scripts.md)
 </required_reading>
 
 <process>

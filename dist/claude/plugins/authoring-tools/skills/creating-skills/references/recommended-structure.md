@@ -18,7 +18,7 @@ skill-name/
 ## Why This Works
 
 **Problem 1: Context gets skipped**
-When important principles are in a separate file, Claude may not read them.
+When important principles are in a separate file, Claude Code may not read them.
 **Solution:** Put essential principles directly in `SKILL.md`. They load automatically.
 
 **Problem 2: Wrong context loaded**
@@ -96,8 +96,8 @@ All domain knowledge in `references/`:
 ## Required Reading
 
 Read these reference files before starting:
-1. references/relevant-file.md
-2. references/another-file.md
+1. [Relevant reference](../references/relevant-file.md)
+2. [Another reference](../references/another-file.md)
 
 ## Process
 

@@ -2,7 +2,7 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/using-templates.md
+1. [using-templates.md](../references/using-templates.md)
 </required_reading>
 
 <process>
@@ -46,6 +46,7 @@ Create `templates/{template-name}.md` with:
 
 Find the workflow that produces this output. Add:
 ```xml
+
 <process>
 ...
 N. Read `templates/{template-name}.md`

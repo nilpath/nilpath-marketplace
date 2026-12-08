@@ -1,0 +1,24 @@
+{
+  "name": "authoring-tools",
+  "version": "0.9.0",
+  "description": "Native skill authoring for Claude Code, Copilot CLI, and Codex, plus Claude Code subagent authoring.",
+  "skills": "./skills/",
+  "author": {
+    "name": "Christoffer Ahrling",
+    "url": "https://github.com/nilpath"
+  },
+  "keywords": [
+    "claude-code",
+    "copilot",
+    "codex",
+    "skills",
+    "agents",
+    "authoring"
+  ],
+  "interface": {
+    "displayName": "Authoring Tools",
+    "shortDescription": "Native skill authoring for Claude Code, Copilot CLI, and Codex, plus Claude Code subagent authoring.",
+    "longDescription": "Native skill authoring for Claude Code, Copilot CLI, and Codex, plus Claude Code subagent authoring.",
+    "category": "Productivity"
+  }
+}

@@ -7,15 +7,17 @@ disable-model-invocation: true
 
 # Creating Agent Skills
 
+
 This skill teaches how to create effective Claude Code Skills following Anthropic's official specification.
 
 Invoke explicitly with `/authoring-tools:creating-skills`. Do not load this skill automatically.
+
 
 ## Core Principles
 
 ### 1. Skills Are Prompts
 
-All prompting best practices apply. Be clear, be direct. Assume Claude is smart - only add context Claude doesn't have.
+All prompting best practices apply. Be clear, be direct. Assume Claude Code is smart - only add context Claude Code doesn't have.
 
 ### 2. Standard Markdown Format
 
@@ -69,6 +71,7 @@ description: Helps with documents
 
 ### Frontmatter Fields
 
+
 Our convention treats `name` and `description` as **required** for discoverability, even though the official spec marks them as optional.
 
 | Field | Convention | Description |
@@ -78,16 +81,17 @@ Our convention treats `name` and `description` as **required** for discoverabili
 | `when_to_use` | No | Extra trigger phrases appended to `description` in the skill listing. |
 | `argument-hint` | No | Hint shown during autocomplete, e.g. `[issue-number]` or `[filename] [format]`. |
 | `arguments` | No | Named positional args for `$name` substitution. Space-separated string or YAML list. |
-| `disable-model-invocation` | No | `true` prevents Claude from auto-loading. Use for side-effect workflows (`/commit`, `/deploy`). |
+| `disable-model-invocation` | No | `true` prevents Claude Code from auto-loading. Use for side-effect workflows (`/commit`, `/deploy`). |
 | `user-invocable` | No | `false` hides from the `/` menu. Use for background knowledge. |
-| `allowed-tools` | No | Tools Claude can use without prompting, e.g. `Bash(git add *) Bash(git commit *)`. |
+| `allowed-tools` | No | Tools Claude Code can use without prompting, e.g. `Bash(git add *) Bash(git commit *)`. |
 | `model` | No | Override model for this skill's turn. |
-| `effort` | No | Override effort level: `low`, `medium`, `high`, `xhigh`, `max`. |
+| `effort` | No | Override effort level: `low`, `medium`, `high`, `max`. |
 | `context` | No | `fork` runs the skill in an isolated subagent. |
 | `agent` | No | Subagent type when `context: fork`. Built-ins: `Explore`, `Plan`, `general-purpose`. |
 | `paths` | No | Glob patterns limiting when the skill auto-activates. |
 | `hooks` | No | Hooks scoped to this skill's lifecycle. |
 | `shell` | No | Shell for `` ! `command` `` injection blocks: `bash` (default) or `powershell`. |
+
 
 ### Naming Conventions
 
@@ -98,7 +102,9 @@ Use **gerund form** (verb + -ing) for skill names:
 - `generating-commit-messages`
 - `reviewing-code`
 
+
 Avoid: `helper`, `utils`, `tools`, `anthropic-*`, `claude-*`
+
 
 ### Body Structure
 
@@ -111,7 +117,7 @@ Use standard markdown headings:
 Fastest path to value...
 
 ## Instructions
-Core guidance Claude follows...
+Core guidance Claude Code follows...
 
 ## Examples
 Input/output pairs showing expected behavior...
@@ -123,18 +129,29 @@ Additional capabilities (link to reference files)...
 Rules and constraints...
 ```
 
-## Commands → Skills Merge
-
-Commands and skills are now equivalent — both create a `/slash-command`. A file at `.claude/commands/deploy.md` and a skill at `.claude/skills/deploy/SKILL.md` both produce `/deploy` and work the same way. Existing `.claude/commands/` files keep working. Skills are preferred because they support supporting files, invocation control frontmatter, and automatic discovery.
-
-The skill `name` field IS the slash command. No separate command file is needed.
-
 ## What Would You Like To Do?
 
 1. **Create new skill** - Build from scratch
 2. **Audit existing skill** - Check against best practices
 3. **Add component** - Add workflow/reference/example
 4. **Get guidance** - Understand skill design
+
+## Routing
+
+| Intent | Workflow |
+| --- | --- |
+| Create a new skill | [Create new skill](workflows/create-new-skill.md) |
+| Create full-lifecycle domain expertise | [Create domain expertise](workflows/create-domain-expertise-skill.md) |
+| Understand structure or choose an approach | [Get guidance](workflows/get-guidance.md) |
+| Audit structure and quality | [Audit skill](workflows/audit-skill.md) |
+| Verify external claims and freshness | [Verify skill](workflows/verify-skill.md) |
+| Split an existing skill into a router | [Upgrade to router](workflows/upgrade-to-router.md) |
+| Add a procedure | [Add workflow](workflows/add-workflow.md) |
+| Add shared knowledge | [Add reference](workflows/add-reference.md) |
+| Add reusable executable code | [Add script](workflows/add-script.md) |
+| Add an output template | [Add template](workflows/add-template.md) |
+
+Read the selected workflow and its required reading, then follow its process.
 
 ## Creating a New Skill
 
@@ -152,7 +169,7 @@ The skill `name` field IS the slash command. No separate command file is needed.
 
 ### Step 2: Create SKILL.md
 
-```markdown
+````markdown
 ---
 name: your-skill-name
 description: [What it does]. Use when [trigger conditions].
@@ -185,7 +202,7 @@ Output:
 
 - [Constraint 1]
 - [Constraint 2]
-```
+````
 
 ### Step 3: Add Reference Files (If Needed)
 
@@ -202,21 +219,21 @@ Keep references **one level deep** from SKILL.md.
 
 Scripts execute without loading into context:
 
-```markdown
+````markdown
 ## Utility Scripts
 
 Extract fields:
 ```bash
 python scripts/analyze.py input.pdf > fields.json
 ```
-```
+````
 
 ### Step 5: Test With Real Usage
 
 1. Test with actual tasks, not test scenarios
-2. Observe where Claude struggles
+2. Observe where Claude Code struggles
 3. Refine based on real behavior
-4. Test with Haiku, Sonnet, and Opus
+4. Use the `AskUserQuestion` tool to ask which models the user wants to test with. Suggest **Small model** (`haiku`), **Medium model** (`sonnet`), and **Large model** (`opus`), including any fallback alternatives. Wait for the user's choice before testing; do not select a fallback automatically.
 
 ## Auditing Existing Skills
 
@@ -225,14 +242,18 @@ Check against this rubric:
 - [ ] Valid YAML frontmatter (`name` + `description` present — our required convention)
 - [ ] Description includes trigger keywords (third person, specific)
 - [ ] Uses standard markdown headings (not XML tags)
+
 - [ ] `disable-model-invocation: true` set for side-effect workflows (deploy, commit, send)
+
 - [ ] SKILL.md under 500 lines
 - [ ] References one level deep
 - [ ] Examples are concrete, not abstract
 - [ ] Consistent terminology
 - [ ] No time-sensitive information
 - [ ] Scripts handle errors explicitly
+
 - [ ] No separate `.claude/commands/` file created (skill name is the slash command)
+
 
 ## Common Patterns
 
@@ -240,7 +261,7 @@ Check against this rubric:
 
 Provide output templates for consistent results:
 
-```markdown
+````markdown
 ## Report Template
 
 ```markdown
@@ -257,13 +278,13 @@ Provide output templates for consistent results:
 1. [Action item]
 2. [Action item]
 ```
-```
+````
 
 ### Workflow Pattern
 
 For complex multi-step tasks:
 
-```markdown
+````markdown
 ## Migration Workflow
 
 Copy this checklist:
@@ -278,7 +299,7 @@ Copy this checklist:
 **Step 1: Backup database**
 Run: `./scripts/backup.sh`
 ...
-```
+````
 
 ### Conditional Pattern
 
@@ -298,15 +319,17 @@ Guide through decision points:
 - **Deep nesting** - Keep references one level from SKILL.md
 - **Too many options** - Provide a default with escape hatch
 - **Windows paths** - Always use forward slashes
-- **Punting to Claude** - Scripts should handle errors
+- **Punting to Claude Code** - Scripts should handle errors
 - **Time-sensitive info** - Use "old patterns" section instead
 
 ## Reference Files
 
 For detailed guidance, see:
 
-- [official-spec.md](references/official-spec.md) - Full frontmatter reference, string substitutions, shell injection, forked context
+- [native-format.md](references/native-format.md) - Native destinations, frontmatter, invocation, arguments, and approvals
+
 - [invocation-and-arguments.md](references/invocation-and-arguments.md) - Invocation control, arguments, shell injection, `context: fork`
+
 - [best-practices.md](references/best-practices.md) - Skill authoring best practices
 
 ## Success Criteria
@@ -320,6 +343,8 @@ A well-structured skill:
 - Has been tested with real usage
 
 Sources:
+
 - [Agent Skills - Claude Code Docs](https://code.claude.com/docs/en/skills)
 - [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 - [GitHub - anthropics/skills](https://github.com/anthropics/skills)
+

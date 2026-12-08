@@ -1,3 +1,4 @@
+
 # Invocation Control, Arguments, and Shell Injection
 
 ## Invocation Control
@@ -60,7 +61,7 @@ The simplest way to pass arguments — everything after the skill name is availa
 name: fix-issue
 description: Fix a GitHub issue
 disable-model-invocation: true
-argument-hint: [issue-number]
+argument-hint: "[issue-number]"
 ---
 
 Fix GitHub issue $ARGUMENTS following our coding standards.
@@ -81,7 +82,7 @@ Access specific arguments by 0-based index:
 ---
 name: migrate-component
 description: Migrate a component from one framework to another
-argument-hint: [component] [from-framework] [to-framework]
+argument-hint: "[component] [from-framework] [to-framework]"
 ---
 
 Migrate the $ARGUMENTS[0] component from $ARGUMENTS[1] to $ARGUMENTS[2].
@@ -101,7 +102,7 @@ Declare named positional arguments for readable substitution:
 name: migrate-component
 description: Migrate a component from one framework to another
 arguments: [component, from, to]
-argument-hint: [component] [from-framework] [to-framework]
+argument-hint: "[component] [from-framework] [to-framework]"
 ---
 
 Migrate the $component component from $from to $to.
@@ -120,7 +121,7 @@ Names map to positions in order: `$component` = first arg, `$from` = second, `$t
 
 **Example using `${CLAUDE_SKILL_DIR}`:**
 
-```yaml
+````markdown
 ---
 name: validate-schema
 description: Validate JSON files against this project's schema
@@ -130,9 +131,9 @@ allowed-tools: Bash(python *)
 Run the schema validator:
 
 ```bash
-python ${CLAUDE_SKILL_DIR}/scripts/validate.py $ARGUMENTS
+python "${CLAUDE_SKILL_DIR}/scripts/validate.py" $ARGUMENTS
 ```
-```
+````
 
 ## Shell Injection
 
@@ -141,13 +142,13 @@ Execute shell commands before skill content reaches Claude. Output replaces the 
 ### Inline syntax
 
 ```
-!`command`
+! `command`
 ```
 
 ### Block syntax (multi-line)
 
 ````
-```!
+``` !
 command1
 command2
 ```
@@ -166,10 +167,10 @@ allowed-tools: Bash(gh *)
 
 ## Pull Request Context
 
-- Branch: !`git branch --show-current`
-- Diff: !`gh pr diff`
-- Comments: !`gh pr view --comments`
-- Changed files: !`gh pr diff --name-only`
+- Branch: ! `git branch --show-current`
+- Diff: ! `gh pr diff`
+- Comments: ! `gh pr view --comments`
+- Changed files: ! `gh pr diff --name-only`
 
 ## Task
 
@@ -177,7 +178,7 @@ Summarize this pull request for a reviewer who hasn't seen it yet.
 Include: what changed, why, and what to watch for in review.
 ```
 
-Each `` ! `command` `` executes at load time, before Claude sees any content. The skill becomes fully rendered with actual data before it runs.
+The examples above intentionally include a space after the exclamation mark (and before the exclamation mark in the block fence). They are inert documentation. In an authored skill that intentionally needs injection, removing that space activates load-time execution under Claude's permission policy. Review the commands before doing so.
 
 ### Preventing accidental execution in documentation
 
@@ -185,8 +186,9 @@ When writing skill content that *shows* the shell injection syntax as an example
 
 ```
 ! `git status`   ← space prevents execution; shown as documentation
-!`git status`    ← no space, executes at load time
 ```
+
+<code>!&#96;git status&#96;</code> ← no space, executes at load time
 
 To disable shell injection globally: set `"disableSkillShellExecution": true` in settings.
 
@@ -221,3 +223,4 @@ Perform a security audit of $ARGUMENTS (or the full codebase if no argument give
 | Custom agent name | Any agent defined in `.claude/agents/` |
 
 > **Warning:** `context: fork` only makes sense for skills with explicit task instructions. A skill containing only guidelines or conventions (no actionable prompt) will return without meaningful output.
+

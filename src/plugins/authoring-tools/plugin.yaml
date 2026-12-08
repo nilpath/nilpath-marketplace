@@ -1,4 +1,4 @@
 name: authoring-tools
-version: 0.8.1
+version: 0.9.0
 description: Native skill authoring for Claude Code, Copilot CLI, and Codex, plus Claude Code subagent authoring.
 keywords: [claude-code, copilot, codex, skills, agents, authoring]

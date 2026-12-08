@@ -1,12 +1,12 @@
 <when_to_use_scripts>
-Even if Claude could write a script, pre-made scripts offer advantages:
+Even if Claude Code could write a script, pre-made scripts offer advantages:
 - More reliable than generated code
 - Save tokens (no need to include code in context)
 - Save time (no code generation required)
 - Ensure consistency across uses
 
 <execution_vs_reference>
-Make clear whether Claude should:
+Make clear whether Claude Code should:
 - **Execute the script** (most common): "Run `analyze_form.py` to extract fields"
 - **Read it as reference** (for complex logic): "See `analyze_form.py` for the extraction algorithm"
 
@@ -14,10 +14,10 @@ For most utility scripts, execution is preferred.
 </execution_vs_reference>
 
 <how_scripts_work>
-When Claude executes a script via bash:
+When Claude Code executes a script via bash:
 1. Script code never enters context window
 2. Only script output consumes tokens
-3. Far more efficient than having Claude generate equivalent code
+3. Far more efficient than having Claude Code generate equivalent code
 </how_scripts_work>
 </when_to_use_scripts>
 
@@ -52,6 +52,7 @@ python ~/.claude/skills/skill-name/scripts/analyze.py input.har
 
 <utility_scripts_pattern>
 <example>
+````markdown
 ## Utility scripts
 
 **analyze_form.py**: Extract all form fields from PDF
@@ -80,11 +81,12 @@ python scripts/validate_boxes.py fields.json
 ```bash
 python scripts/fill_form.py input.pdf fields.json output.pdf
 ```
+````
 </example>
 </utility_scripts_pattern>
 
 <solve_dont_punt>
-Handle error conditions rather than punting to Claude.
+Handle error conditions rather than punting to Claude Code.
 
 <example type="good">
 ```python
@@ -107,7 +109,7 @@ def process_file(path):
 <example type="bad">
 ```python
 def process_file(path):
-    # Just fail and let Claude figure it out
+    # Just fail and let Claude Code figure it out
     return open(path).read()
 ```
 </example>
@@ -136,9 +138,7 @@ RETRIES = 5   # Why 5?
 
 <package_dependencies>
 <runtime_constraints>
-Skills run in code execution environment with platform-specific limitations:
-- **claude.ai**: Can install packages from npm and PyPI
-- **Anthropic API**: No network access and no runtime package installation
+Check the running CLI's sandbox, approval policy, network access, and installed runtimes. Skill instructions do not grant permission to install packages or bypass execution restrictions.
 </runtime_constraints>
 
 <guidance>
@@ -162,14 +162,18 @@ reader = PdfReader("file.pdf")
 </package_dependencies>
 
 <mcp_tool_references>
-If your Skill uses MCP (Model Context Protocol) tools, always use fully qualified tool names.
+If your Skill uses MCP (Model Context Protocol) tools, always use the server-qualified tool identity exposed by Claude Code.
 
-<format>ServerName:tool_name</format>
+The server and tool names below are illustrative. Confirm the configured server's actual tool names and schemas before using them.
+
+
+<format>mcp__ServerName__tool_name</format>
 
 <examples>
-- Use the BigQuery:bigquery_schema tool to retrieve table schemas.
-- Use the GitHub:create_issue tool to create issues.
+- If the BigQuery server exposes `bigquery_schema`, use `mcp__BigQuery__bigquery_schema` to retrieve table schemas.
+- If the GitHub server exposes `create_issue`, use `mcp__GitHub__create_issue` to create issues.
 </examples>
 
-Without the server prefix, Claude may fail to locate the tool, especially when multiple MCP servers are available.
+
+Without the server-qualified identity, Claude Code may fail to locate the tool, especially when multiple MCP servers are available.
 </mcp_tool_references>

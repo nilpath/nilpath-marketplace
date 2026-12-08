@@ -8,7 +8,7 @@ Provide output templates for consistent results. Match strictness to the task.
 
 **Strict** — when output format must be exact:
 
-```markdown
+````markdown
 ## Report Template
 
 Use this exact structure:
@@ -27,11 +27,11 @@ Use this exact structure:
 1. Specific actionable recommendation
 2. Specific actionable recommendation
 ```
-```
+````
 
-**Flexible** — when Claude should adapt based on context:
+**Flexible** — when Claude Code should adapt based on context:
 
-```markdown
+````markdown
 ## Report Template
 
 Here is a sensible default, but use your judgment:
@@ -50,7 +50,7 @@ Here is a sensible default, but use your judgment:
 ```
 
 Adjust sections as needed for the specific analysis type.
-```
+````
 
 Use strict when: compliance reports, standardized formats, automated processing.
 Use flexible when: exploratory analysis, context-dependent formatting, creative tasks.
@@ -59,7 +59,7 @@ Use flexible when: exploratory analysis, context-dependent formatting, creative 
 
 For skills where output quality depends on seeing examples, provide input/output pairs.
 
-```markdown
+````markdown
 ## Commit Message Format
 
 **Example 1:**
@@ -81,7 +81,7 @@ Use UTC timestamps consistently across report generation
 ```
 
 Follow this style: `type(scope): brief description`, then a detailed explanation.
-```
+````
 
 Use examples when:
 - Output format has nuances that text explanations can't capture
@@ -89,9 +89,10 @@ Use examples when:
 - Examples demonstrate edge cases
 - Multi-shot learning improves quality
 
+
 ## Shell Injection Pattern
 
-Inject live context into a skill before Claude sees it. Use when the skill needs current state.
+Inject live context into a skill before Claude Code sees it. Use when the skill needs current state.
 
 ```markdown
 ---
@@ -99,37 +100,42 @@ name: pr-summary
 description: Summarize the current pull request
 context: fork
 agent: Explore
-allowed-tools: Bash(gh *)
 ---
 
 ## Pull Request Context
 
-- Branch: !`git branch --show-current`
-- Diff: !`gh pr diff`
-- Changed files: !`gh pr diff --name-only`
+- Branch: ! `git branch --show-current`
+- Diff: ! `gh pr diff`
+- Changed files: ! `gh pr diff --name-only`
 
 ## Task
 
 Summarize this pull request for a reviewer who hasn't seen it yet.
 ```
 
-> **Note:** When showing shell injection syntax as documentation inside a skill, add a space before the backtick (` ! \`cmd\` `) to prevent it executing during skill load.
+The spaces before the backticks keep this teaching example inert. Remove them only in a skill intentionally using load-time injection.
 
 See [invocation-and-arguments.md](invocation-and-arguments.md) for full details.
 
+
 ## Invocation Control Pattern
+
 
 Use `disable-model-invocation: true` for side-effect workflows you want to trigger manually:
 
-```yaml
+
+```markdown
 ---
 name: deploy
 description: Deploy the application to production
+
 disable-model-invocation: true
-allowed-tools: Bash(./scripts/deploy.sh *)
+
 ---
 
+
 Deploy $ARGUMENTS to production:
+
 
 1. Run the test suite
 2. Build the application
@@ -137,54 +143,76 @@ Deploy $ARGUMENTS to production:
 4. Verify the deployment succeeded
 ```
 
-Claude will never suggest running `/deploy` automatically. Only you can trigger it.
 
-Use `user-invocable: false` for background knowledge Claude applies automatically without prompting:
+
+Use the [native invocation procedure](native-format.md#invoking) to trigger the skill manually. Invocation control does not authorize deployment or grant tool permissions.
+
+
+Use `user-invocable: false` for background knowledge Claude Code applies automatically without prompting:
+
 
 ```yaml
 ---
 name: api-conventions
 description: API design patterns for this codebase. Apply when writing or reviewing API endpoints.
+
 user-invocable: false
+
 ---
 ```
 
-See [invocation-and-arguments.md](invocation-and-arguments.md) for the full invocation control matrix.
+See [native invocation control](native-format.md#invocation-control) for supported policies.
 
 ## Arguments Pattern
 
+
 For skills that operate on a target, use `$ARGUMENTS` for simple cases and named arguments for clarity:
+
 
 **Simple:**
 
-```yaml
+```markdown
 ---
 name: fix-issue
 description: Fix a GitHub issue
+
 disable-model-invocation: true
-argument-hint: [issue-number]
+
+
+argument-hint: "[issue-number]"
+
 ---
 
+
 Fix GitHub issue $ARGUMENTS following our coding standards.
+
 ```
+
+
+
 
 **Named arguments:**
 
-```yaml
+
+```markdown
 ---
 name: migrate-component
 description: Migrate a component between frameworks
+
 arguments: [component, from, to]
-argument-hint: [component] [from-framework] [to-framework]
+argument-hint: "[component] [from-framework] [to-framework]"
+
 ---
 
+
 Migrate the $component component from $from to $to.
+
 Preserve all existing behavior and tests.
 ```
 
 ## Consistent Terminology
 
-Choose one term and use it throughout. Inconsistent terminology confuses Claude and reduces quality.
+Choose one term and use it throughout. Inconsistent terminology confuses Claude Code and reduces quality.
 
 **Good** — consistent usage:
 - Always "API endpoint" (not mixing with "URL", "API route", "path")
@@ -193,7 +221,7 @@ Choose one term and use it throughout. Inconsistent terminology confuses Claude 
 
 **Bad** — inconsistent usage creates confusion:
 - Mix "API routes", "URLs", "paths", "endpoints" — are these the same?
-- Mix "fields", "boxes", "elements", "controls" — Claude must guess
+- Mix "fields", "boxes", "elements", "controls" — Claude Code must guess
 
 Implementation:
 1. Choose terminology early in skill development
@@ -206,7 +234,7 @@ Provide one default approach with a single escape hatch for edge cases. Avoid of
 
 **Good:**
 
-```markdown
+````markdown
 ## Quick Start
 
 Use pdfplumber for text extraction:
@@ -218,7 +246,7 @@ with pdfplumber.open("file.pdf") as pdf:
 ```
 
 For scanned PDFs requiring OCR, use pdf2image with pytesseract instead.
-```
+````
 
 **Bad** — too many options:
 
@@ -232,11 +260,11 @@ You can use any of these libraries:
 - **pdf2image**: For scanned documents
 ```
 
-Claude must now research and compare all options before starting.
+Claude Code must now research and compare all options before starting.
 
 ## Progressive Disclosure Pattern
 
-Keep `SKILL.md` concise by linking to reference files. Claude reads them only when needed.
+Keep `SKILL.md` concise by linking to reference files. Claude Code reads them only when needed.
 
 ```markdown
 ## Advanced Features
@@ -247,13 +275,13 @@ Keep `SKILL.md` concise by linking to reference files. Claude reads them only wh
 **API reference**: See [api-reference.md](api-reference.md)
 ```
 
-Benefits: `SKILL.md` stays under 500 lines, Claude only reads relevant references, token usage scales with task complexity.
+Benefits: `SKILL.md` stays under 500 lines, Claude Code only reads relevant references, token usage scales with task complexity.
 
 ## Validation Pattern
 
 For skills with validation steps, make validation scripts verbose and specific.
 
-```markdown
+````markdown
 ## Validation
 
 After making changes, validate immediately:
@@ -269,13 +297,13 @@ If validation fails, fix errors before continuing. Validation errors include:
 - **Missing required field**: "Required field 'customer_name' is missing"
 
 Only proceed when validation passes with zero errors.
-```
+````
 
 ## Checklist Pattern
 
-For complex multi-step workflows, provide a checklist Claude can copy and track.
+For complex multi-step workflows, provide a checklist Claude Code can copy and track.
 
-```markdown
+````markdown
 ## Workflow
 
 Copy this checklist and check off items as you complete them:
@@ -293,7 +321,7 @@ Copy this checklist and check off items as you complete them:
 Run: `python scripts/analyze_form.py input.pdf`
 
 This extracts form fields and saves to `fields.json`.
-```
+````
 
 Benefits: clear progress tracking, prevents skipping steps, easy to resume after interruption.
 
@@ -328,9 +356,11 @@ Benefits: clear progress tracking, prevents skipping steps, easy to resume after
 - `scripts/helper.py` ✓
 
 **Side-effect skill without `disable-model-invocation: true`:**
-- Deploy, commit, or send skills that Claude can trigger automatically ✗
+- Deploy, commit, or send skills that Claude Code can trigger automatically ✗
 - Same skills with `disable-model-invocation: true` so only you trigger them ✓
 
+
 **Shell injection in documentation without escaping:**
-- Writing `` !`git status` `` in skill content when you mean it as an example ✗
+- Writing <code>!&#96;git status&#96;</code> in skill content when you mean it as an example ✗
 - Writing `` ! `git status` `` (with a space) to show it as documentation ✓
+
