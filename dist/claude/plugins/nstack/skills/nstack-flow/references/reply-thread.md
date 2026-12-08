@@ -58,3 +58,4 @@ Exit 0 means a verified receipt, 1 a classified failure, and 2 invalid CLI
 usage. Help exits 0. Inspect the error diagnostics; after an uncertain result,
 inspect the remote thread or PR comments before retrying. The helper never
 retries a post. Repeating an invocation can create duplicate comments.
+

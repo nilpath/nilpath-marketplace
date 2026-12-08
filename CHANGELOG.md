@@ -2,6 +2,33 @@
 
 Component release notes are generated above the legacy boundary.
 
+## nstack/v0.3.0
+
+### Added
+
+- Define change views ([f97bf6f](https://github.com/nilpath/nilpath-marketplace/commit/f97bf6f144430cfc72a6f48d04523a7c39765e99))
+
+- Add change views to proposals ([b38f621](https://github.com/nilpath/nilpath-marketplace/commit/b38f621683df1d84a422222159cc3cfc9eaf056d))
+
+- Add change views to plans ([d2029bf](https://github.com/nilpath/nilpath-marketplace/commit/d2029bfe68cd1d4c6a7549ced00515dfcf1ba4dc))
+
+- Add change views to proposals and plans (#56) ([31d2831](https://github.com/nilpath/nilpath-marketplace/commit/31d28314860683ea8c36626b54b1f3a5e72e74fc))
+
+- Add trunk fetch helper with bad-credentials diagnosis ([e8dd8b8](https://github.com/nilpath/nilpath-marketplace/commit/e8dd8b875146b140f296d91efd458beaa210e249))
+
+- Add trunk fetch helper with bad-credentials diagnosis (#57) ([a2247b2](https://github.com/nilpath/nilpath-marketplace/commit/a2247b2e9eb25959f9babe1282a1266265bbe81a))
+
+- Support native skill authoring ([5fcb46a](https://github.com/nilpath/nilpath-marketplace/commit/5fcb46ace36f3d6582ec82b374b3e8009ddafe6b))
+
+- Support native skill authoring (#55) ([5f90eca](https://github.com/nilpath/nilpath-marketplace/commit/5f90eca0921a0340d46cc0b2f26aaca6934979ce))
+
+
+### Fixed
+
+- Attribute native PR replies ([37a769f](https://github.com/nilpath/nilpath-marketplace/commit/37a769f7e131aae34966e5ca1de7e2991ca058a7))
+
+- Attribute native PR replies (#58) ([ddcb87e](https://github.com/nilpath/nilpath-marketplace/commit/ddcb87eb3e52970e0e0bafeea34feb2afd3296a6))
+
 ## authoring-tools/v0.9.0
 
 ### Added
