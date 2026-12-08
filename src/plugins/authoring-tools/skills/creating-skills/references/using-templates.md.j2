@@ -1,7 +1,7 @@
 # Using Templates in Skills
 
 <purpose>
-Templates are reusable output structures that Claude copies and fills in. They ensure consistent, high-quality outputs without regenerating structure each time.
+Templates are reusable output structures that {{ harness_name }} copies and fills in. They ensure consistent, high-quality outputs without regenerating structure each time.
 </purpose>
 
 <when_to_use>
@@ -33,7 +33,7 @@ skill-name/
     └── report-template.md
 ```
 
-A template file contains:
+{% raw %}A template file contains:
 1. Clear section markers
 2. Placeholder indicators (use `{{placeholder}}` or `[PLACEHOLDER]`)
 3. Inline guidance for what goes where
@@ -78,7 +78,7 @@ A template file contains:
 |------|------------|--------|------------|
 | {{Risk}} | {{H/M/L}} | {{H/M/L}} | {{Strategy}} |
 ```
-</template_example>
+</template_example>{% endraw %}
 
 <workflow_integration>
 Workflows reference templates like this:
@@ -94,7 +94,7 @@ Workflows reference templates like this:
 </process>
 ```
 
-The workflow tells Claude WHEN to use the template. The template provides WHAT structure to produce.
+The workflow tells {{ harness_name }} WHEN to use the template. The template provides WHAT structure to produce.
 </workflow_integration>
 
 <best_practices>

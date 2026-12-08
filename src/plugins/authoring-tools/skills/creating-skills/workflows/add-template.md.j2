@@ -2,7 +2,7 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/using-templates.md
+1. [using-templates.md](../references/using-templates.md)
 </required_reading>
 
 <process>
@@ -24,7 +24,7 @@ If not a good fit, suggest alternatives (workflow guidance, reference examples).
 ## Step 3: Create Templates Directory
 
 ```bash
-mkdir -p ~/.claude/skills/{skill-name}/templates
+mkdir -p {{ skill_personal_directory }}/{skill-name}/templates
 ```
 
 ## Step 4: Design Template Structure
@@ -38,7 +38,7 @@ Gather requirements:
 
 Create `templates/{template-name}.md` with:
 - Clear section markers
-- `{{PLACEHOLDER}}` syntax for variable content
+- {% raw %}`{{PLACEHOLDER}}`{% endraw %} syntax for variable content
 - Brief inline guidance where helpful
 - Minimal example content
 
@@ -46,6 +46,7 @@ Create `templates/{template-name}.md` with:
 
 Find the workflow that produces this output. Add:
 ```xml
+
 <process>
 ...
 N. Read `templates/{template-name}.md`

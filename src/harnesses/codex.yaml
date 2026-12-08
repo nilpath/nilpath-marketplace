@@ -29,6 +29,11 @@ frontmatter:
 tools:
   map: {}                          # no tool concept — stripped silently
 prose:
+  harness_name: "Codex"
+  skill_project_directory: ".agents/skills"
+  skill_personal_directory: "~/.agents/skills"
+  secure_api_helper_directory: "$HOME/.codex/scripts"
+  secure_api_credentials_file: "$HOME/.codex/.env"
   spawn: 'the `{name}` agent (spawn it as a subagent)'
   launch: '`spawn_agent` with `agent_type` `{name}` and a `message` that starts with `{tag}`, followed by the brief'
   skill: 'the `{name}` skill'

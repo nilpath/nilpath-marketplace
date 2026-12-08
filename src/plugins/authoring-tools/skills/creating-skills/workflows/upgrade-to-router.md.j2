@@ -2,15 +2,15 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/skill-structure.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
 </required_reading>
 
 <process>
 ## Step 1: Select the Skill
 
 ```bash
-ls ~/.claude/skills/
+ls {{ skill_personal_directory }}/
 ```
 
 Present numbered list, ask: "Which skill should be upgraded to the router pattern?"
@@ -19,8 +19,8 @@ Present numbered list, ask: "Which skill should be upgraded to the router patter
 
 Read the skill:
 ```bash
-cat ~/.claude/skills/{skill-name}/SKILL.md
-ls ~/.claude/skills/{skill-name}/
+cat {{ skill_personal_directory }}/{skill-name}/SKILL.md
+ls {{ skill_personal_directory }}/{skill-name}/
 ```
 
 **Already a router?** (has workflows/ and intake question)
@@ -65,8 +65,8 @@ Ask: "Does this breakdown look right? Any adjustments?"
 ## Step 4: Create Directory Structure
 
 ```bash
-mkdir -p ~/.claude/skills/{skill-name}/workflows
-mkdir -p ~/.claude/skills/{skill-name}/references
+mkdir -p {{ skill_personal_directory }}/{skill-name}/workflows
+mkdir -p {{ skill_personal_directory }}/{skill-name}/references
 ```
 
 ## Step 5: Extract Workflows

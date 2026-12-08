@@ -2,8 +2,8 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/core-principles.md
-2. references/recommended-structure.md
+1. [core-principles.md](../references/core-principles.md)
+2. [recommended-structure.md](../references/recommended-structure.md)
 </required_reading>
 
 <process>

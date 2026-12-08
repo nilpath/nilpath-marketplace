@@ -3,20 +3,22 @@
 ## Required Reading
 
 Read these reference files before starting:
-1. references/recommended-structure.md
-2. references/skill-structure.md
-3. references/core-principles.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
+3. [core-principles.md](../references/core-principles.md)
 
 ## Process
 
 ### Step 1: List Available Skills
 
-**DO NOT use AskUserQuestion** — there may be many skills.
+{% if harness == "claude" %}
+**DO NOT use {{ ask_user }}** — there may be many skills.
 
+{% endif %}
 Enumerate skills in chat as numbered list:
 
 ```bash
-ls ~/.claude/skills/
+ls {{ skill_personal_directory }}/
 ```
 
 Present as:
@@ -36,12 +38,12 @@ After user selects, read the full skill structure:
 
 ```bash
 # Read main file
-cat ~/.claude/skills/{skill-name}/SKILL.md
+cat {{ skill_personal_directory }}/{skill-name}/SKILL.md
 
 # Check for workflows and references
-ls ~/.claude/skills/{skill-name}/
-ls ~/.claude/skills/{skill-name}/workflows/ 2>/dev/null
-ls ~/.claude/skills/{skill-name}/references/ 2>/dev/null
+ls {{ skill_personal_directory }}/{skill-name}/
+ls {{ skill_personal_directory }}/{skill-name}/workflows/ 2>/dev/null
+ls {{ skill_personal_directory }}/{skill-name}/references/ 2>/dev/null
 ```
 
 ### Step 3: Run Audit Checklist
@@ -55,7 +57,11 @@ Evaluate against each criterion:
 - [ ] Has `description:` field
 - [ ] Description says what it does AND when to use it
 - [ ] Description is third person (not "I can..." or "You can...")
+{% if harness in ["claude", "copilot"] %}
 - [ ] `disable-model-invocation: true` set if skill has side effects (deploy, commit, send)
+{% elif harness == "codex" %}
+- [ ] `allow_implicit_invocation: false` set under `policy` in skill-local `agents/openai.yaml` if skill has side effects (deploy, commit, send)
+{% endif %}
 
 #### Structure
 
@@ -85,7 +91,13 @@ Evaluate against each criterion:
 - [ ] Steps are specific (not "do the thing")
 - [ ] Success criteria are verifiable
 - [ ] No redundant content across files
+{% if harness == "claude" %}
 - [ ] No `.claude/commands/` file created separately (skill name IS the slash command)
+{% elif harness == "copilot" %}
+- [ ] No separate command file created to invoke the skill (use its registered slash command)
+{% elif harness == "codex" %}
+- [ ] No separate command file created to invoke the skill (use `$skill-name` or the skill picker)
+{% endif %}
 
 ### Step 4: Generate Report
 
@@ -133,8 +145,18 @@ If fixing:
 - **Missing routing** — Complex skill without intake/routing
 - **Broken references** — Files mentioned but don't exist
 - **Redundant content** — Same information in multiple places
+{% if harness == "claude" %}
 - **Separate command file** — A `.claude/commands/{name}.md` created alongside the skill
+{% elif harness == "copilot" %}
+- **Separate command file** — A command file created alongside the skill instead of using its registered slash command
+{% elif harness == "codex" %}
+- **Separate command file** — A command file created alongside the skill instead of using `$skill-name` or the skill picker
+{% endif %}
+{% if harness in ["claude", "copilot"] %}
 - **Side-effect skill without invocation control** — Deploy/commit/send skills without `disable-model-invocation: true`
+{% elif harness == "codex" %}
+- **Side-effect skill without invocation control** — Deploy/commit/send skills without `allow_implicit_invocation: false` under `policy` in skill-local `agents/openai.yaml`
+{% endif %}
 
 ## Success Criteria
 
