@@ -2,6 +2,63 @@
 
 Component release notes are generated above the legacy boundary.
 
+## authoring-tools/v0.9.0
+
+### Added
+
+- Add nstack plugin adapted from pstack (#40) ([ff99b29](https://github.com/nilpath/nilpath-marketplace/commit/ff99b292d3612bba9c386863961d0e2074c8b18e))
+
+- Add twelve native playbooks (#48) ([fe42ad5](https://github.com/nilpath/nilpath-marketplace/commit/fe42ad5e727d619d9d3e34774ba03c5aee7bd67d))
+
+- Support native skill authoring ([5fcb46a](https://github.com/nilpath/nilpath-marketplace/commit/5fcb46ace36f3d6582ec82b374b3e8009ddafe6b))
+
+- Support native skill authoring (#55) ([5f90eca](https://github.com/nilpath/nilpath-marketplace/commit/5f90eca0921a0340d46cc0b2f26aaca6934979ce))
+
+
+### Fixed
+
+- Separate source PRs from explicit plugin releases (#50) ([09e4ef5](https://github.com/nilpath/nilpath-marketplace/commit/09e4ef5fd69929abcec3b1544ec111ce5fe355fa))
+
+
+### Other
+
+- Scope skill approvals and target Copilot CLI (#43)
+
+* test: Add real CLI permission probes
+
+Exercise skill grants with isolated local providers and real client
+permission checks. Record baselines, negative controls, installed paths,
+and turn lifetime without paid models or inherited approvals.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+* feat: Scope skill permissions by client
+
+Separate skill approvals from agent tool availability and target
+Copilot CLI instead of native VS Code Copilot. Add verified Claude
+script grants while keeping Copilot approval emission gated by observed
+interpreter, portable-path, and headless limitations.
+
+Preserve existing agent aliases and Codex stripping, and regenerate
+all shipped output from source.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+* fix: Keep gated skill policies closed
+
+Reject raw Copilot approvals while emission is disabled. Keep hard
+validation without dormant drop warnings, and preserve diagnostics for
+active policies even when all entries are dropped.
+
+Document the exact activation modes and deferred caller scope proved
+by the local permission fixtures.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com> ([140d7d5](https://github.com/nilpath/nilpath-marketplace/commit/140d7d5dcc6b6b42343417c0000b91c881b4c13f))
+
 ## nstack/v0.2.0
 
 ### Added

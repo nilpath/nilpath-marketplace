@@ -2,7 +2,7 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/skill-structure.md
+1. [skill-structure.md](../references/skill-structure.md)
 </required_reading>
 
 <purpose>
@@ -83,10 +83,14 @@ which {tool-name}
 
 ### For API/Service Skills
 Use Context7 to fetch current documentation:
+
 ```
-mcp__context7__resolve-library-id: {service-name}
-mcp__context7__get-library-docs: {library-id}, topic: {relevant-topic}
+mcp__context7__resolve-library-id: {libraryName: "{service-name}", query: "{relevant-topic}"}
+mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{relevant-topic}"}
 ```
+
+
+For these Context7 examples, use the selected library ID returned by `resolve-library-id` in the documentation query. Confirm the installed server's tool names and schemas before calling them.
 
 Compare skill's documented patterns against current docs:
 - Are endpoints still valid?
@@ -95,10 +99,12 @@ Compare skill's documented patterns against current docs:
 
 ### For Framework Skills
 Use Context7:
+
 ```
-mcp__context7__resolve-library-id: {framework-name}
-mcp__context7__get-library-docs: {library-id}, topic: {specific-api}
+mcp__context7__resolve-library-id: {libraryName: "{framework-name}", query: "{specific-api}"}
+mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{specific-api}"}
 ```
+
 
 Check:
 - Are documented APIs still current?
@@ -108,7 +114,7 @@ Check:
 ### For Integration Skills
 WebSearch for recent changes:
 ```
-"[service name] API changes 2026"
+"[service name] API changes [current year]"
 "[service name] breaking changes"
 "[service name] deprecated endpoints"
 ```
@@ -182,15 +188,17 @@ which {tool} && {tool} --version
 ```
 
 **Context7 pattern for any library:**
+
 ```
-1. resolve-library-id: "{library-name}"
-2. get-library-docs: "{id}", topic: "{specific-feature}"
+1. mcp__context7__resolve-library-id: {libraryName: "{library-name}", query: "{specific-feature}"}
+2. mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{specific-feature}"}
 ```
 
+
 **WebSearch patterns:**
-- Breaking changes: "{service} breaking changes 2026"
+- Breaking changes: "{service} breaking changes [current year]"
 - Deprecations: "{service} deprecated API"
-- Current best practices: "{framework} best practices 2026"
+- Current best practices: "{framework} best practices [current year]"
 </verification_shortcuts>
 
 <success_criteria>

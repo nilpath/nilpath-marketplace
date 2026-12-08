@@ -2,14 +2,16 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/workflows-and-validation.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [workflows-and-validation.md](../references/workflows-and-validation.md)
 </required_reading>
 
 <process>
 ## Step 1: Select the Skill
 
-**DO NOT use AskUserQuestion** - there may be many skills.
+
+**DO NOT use the `AskUserQuestion` tool** - there may be many skills.
+
 
 ```bash
 ls ~/.claude/skills/
@@ -34,7 +36,7 @@ Report current structure to user.
 
 ## Step 3: Gather Workflow Requirements
 
-Ask using AskUserQuestion or direct question:
+Ask using the `AskUserQuestion` tool or a direct question:
 - What should this workflow do?
 - When would someone use it vs existing workflows?
 - What references would it need?
@@ -60,7 +62,7 @@ Create `workflows/{workflow-name}.md`:
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/{relevant-file}.md
+1. [Relevant reference](../references/{relevant-file}.md)
 </required_reading>
 
 <process>

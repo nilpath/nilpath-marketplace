@@ -24,9 +24,10 @@ Domain expertise skills:
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/core-principles.md
-3. references/use-xml-tags.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [core-principles.md](../references/core-principles.md)
+3. [Skill structure](../references/skill-structure.md)
+4. [Native format](../references/native-format.md)
 </required_reading>
 
 <process>
@@ -135,10 +136,14 @@ For EACH major library/tool/pattern found:
 ### Documentation Sources
 
 Use Context7 MCP when available:
+
 ```
-mcp__context7__resolve-library-id: {library-name}
-mcp__context7__get-library-docs: {library-id}
+mcp__context7__resolve-library-id: {libraryName: "{library-name}", query: "{documentation-question}"}
+mcp__context7__query-docs: {libraryId: "{selected-library-id}", query: "{documentation-question}"}
 ```
+
+
+Use the selected library ID returned by `resolve-library-id` in the documentation query. Confirm the installed server's tool names and schemas before calling them.
 
 Focus on official docs, not tutorials.
 
@@ -199,7 +204,7 @@ references/
 
 Domain expertise skills use router pattern with essential principles:
 
-```yaml
+````markdown
 ---
 name: build-{domain-name}
 description: Build {domain things} from scratch through shipping. Full lifecycle - build, debug, test, optimize, ship. {Any specific constraints like "CLI-only, no IDE"}.
@@ -296,7 +301,7 @@ All in `workflows/`:
 | optimize-performance.md | Profile and speed up |
 | ship-{thing}.md | Deploy/distribute |
 </workflows_index>
-```
+````
 
 ## Step 7: Write Workflows
 
@@ -304,14 +309,14 @@ For EACH workflow identified in Step 3:
 
 ### Workflow Template
 
-```markdown
+````markdown
 # Workflow: {Workflow Name}
 
 <required_reading>
 **Read these reference files NOW before {doing the task}:**
-1. references/{relevant-file}.md
-2. references/{another-relevant-file}.md
-3. references/{third-relevant-file}.md
+1. [Relevant reference](../references/{relevant-file}.md)
+2. [Another reference](../references/{another-relevant-file}.md)
+3. [Third reference](../references/{third-relevant-file}.md)
 </required_reading>
 
 <process>
@@ -352,7 +357,7 @@ A well-{completed task}:
 - Tests pass
 - Feels {native/professional/correct}
 </success_criteria>
-```
+````
 
 **Key workflow characteristics:**
 - Starts with required_reading (which references to load)
@@ -367,7 +372,7 @@ For EACH reference file identified in Step 5:
 
 ### Structure Template
 
-```xml
+````xml
 <overview>
 Brief introduction to this domain area
 </overview>
@@ -430,7 +435,7 @@ Brief introduction to this domain area
 **Linux:** [considerations]
 **Mobile:** [if applicable]
 </platform_considerations>
-```
+````
 
 ### Quality Standards
 

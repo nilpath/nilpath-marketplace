@@ -2,7 +2,7 @@
 
 Guidance for authoring native skills on Claude Code, GitHub Copilot CLI, and Codex. Custom-agent authoring remains Claude-only.
 
-Version: **0.8.1**
+Version: **0.9.0**
 
 ## Skills
 

@@ -2,8 +2,8 @@
 
 <required_reading>
 **Read these reference files NOW:**
-1. references/recommended-structure.md
-2. references/skill-structure.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
 </required_reading>
 
 <process>

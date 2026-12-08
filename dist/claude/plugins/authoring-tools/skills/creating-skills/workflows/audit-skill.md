@@ -3,15 +3,17 @@
 ## Required Reading
 
 Read these reference files before starting:
-1. references/recommended-structure.md
-2. references/skill-structure.md
-3. references/core-principles.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
+3. [core-principles.md](../references/core-principles.md)
 
 ## Process
 
 ### Step 1: List Available Skills
 
-**DO NOT use AskUserQuestion** — there may be many skills.
+
+**DO NOT use the `AskUserQuestion` tool** — there may be many skills.
+
 
 Enumerate skills in chat as numbered list:
 
@@ -55,7 +57,9 @@ Evaluate against each criterion:
 - [ ] Has `description:` field
 - [ ] Description says what it does AND when to use it
 - [ ] Description is third person (not "I can..." or "You can...")
+
 - [ ] `disable-model-invocation: true` set if skill has side effects (deploy, commit, send)
+
 
 #### Structure
 
@@ -85,7 +89,9 @@ Evaluate against each criterion:
 - [ ] Steps are specific (not "do the thing")
 - [ ] Success criteria are verifiable
 - [ ] No redundant content across files
+
 - [ ] No `.claude/commands/` file created separately (skill name IS the slash command)
+
 
 ### Step 4: Generate Report
 
@@ -133,8 +139,12 @@ If fixing:
 - **Missing routing** — Complex skill without intake/routing
 - **Broken references** — Files mentioned but don't exist
 - **Redundant content** — Same information in multiple places
+
 - **Separate command file** — A `.claude/commands/{name}.md` created alongside the skill
+
+
 - **Side-effect skill without invocation control** — Deploy/commit/send skills without `disable-model-invocation: true`
+
 
 ## Success Criteria
 

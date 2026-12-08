@@ -3,9 +3,9 @@
 ## Required Reading
 
 Read these reference files before starting:
-1. references/recommended-structure.md
-2. references/skill-structure.md
-3. references/core-principles.md
+1. [recommended-structure.md](../references/recommended-structure.md)
+2. [skill-structure.md](../references/skill-structure.md)
+3. [core-principles.md](../references/core-principles.md)
 
 ## Process
 
@@ -18,7 +18,7 @@ Read these reference files before starting:
 **If user just invoked skill without context:**
 → Ask what they want to build
 
-#### Using AskUserQuestion
+#### Using the `AskUserQuestion` tool
 
 Ask 2-4 domain-specific questions based on actual gaps. Each question should:
 - Have specific options with descriptions
@@ -29,7 +29,7 @@ Example questions:
 - "What specific operations should this skill handle?" (with options based on domain)
 - "Should this also handle [related thing] or stay focused on [core thing]?"
 - "What should the user see when successful?"
-- "Should Claude invoke this automatically, or should you trigger it manually?" (→ determines `disable-model-invocation`)
+- "Should Claude Code invoke this automatically, or should you trigger it manually?" (→ determines `disable-model-invocation`)
 
 #### Decision Gate
 
@@ -43,7 +43,7 @@ Options:
 
 ### Step 2: Research Trigger (If External API)
 
-**When external service detected**, ask using AskUserQuestion:
+**When external service detected**, ask using the `AskUserQuestion` tool:
 "This involves [service name] API. Would you like me to research current endpoints and patterns before building?"
 
 Options:
@@ -58,13 +58,15 @@ If research requested:
 
 ### Step 3: Choose Invocation Mode
 
-Ask whether Claude should be able to invoke this skill automatically:
+Ask whether Claude Code should be able to invoke this skill automatically:
 
-**Claude-invoked (default):** Claude loads the skill when relevant. Use for reference content, guidelines, domain knowledge.
+**Claude Code-invoked (default):** Claude Code loads the skill when relevant. Use for reference content, guidelines, domain knowledge.
+
 
 **Manual-only** (`disable-model-invocation: true`): Only you trigger it with `/skill-name`. Use for side-effect workflows (deploy, commit, send messages, destructive operations).
 
-**Background-only** (`user-invocable: false`): Claude applies it automatically but it's hidden from the `/` menu. Use for always-on conventions and style guides.
+**Background-only** (`user-invocable: false`): Claude Code applies it automatically but it's hidden from the `/` menu. Use for always-on conventions and style guides.
+
 
 ### Step 4: Decide Structure
 
@@ -97,7 +99,7 @@ Factors favoring router pattern:
 - Same code runs across invocations (deploy, setup, API calls)
 - Operations are error-prone when rewritten each time
 
-See references/recommended-structure.md for templates.
+See [recommended structure](../references/recommended-structure.md) for templates.
 
 ### Step 5: Create Directory
 
@@ -141,7 +143,7 @@ For each workflow file:
 ## Required Reading
 
 Read these reference files before starting:
-1. references/relevant-file.md
+1. [relevant-file.md](../references/relevant-file.md)
 
 ## Process
 
@@ -172,19 +174,25 @@ Check:
 - [ ] `name` matches directory (lowercase-with-hyphens)
 - [ ] `description` says what it does AND when to use it (third person)
 - [ ] Body uses markdown headings — no XML tags
+
 - [ ] `disable-model-invocation: true` set if skill has side effects
+
 - [ ] All referenced files exist
 - [ ] `SKILL.md` under 500 lines
+
 - [ ] No separate `.claude/commands/` file created (the skill name IS the slash command)
+
 
 ### Step 10: Test
 
-Invoke the skill and observe:
+Use the native guide's [invocation procedure](../references/native-format.md#invoking) in a fresh session and observe:
 - Does it load when expected (or stay hidden as intended)?
 - Does it ask the right intake question?
 - Does it load the right workflow?
 - Does the workflow load the right references?
 - Does output match expectations?
+- Does a manual-only skill stay unloaded on an implicit request?
+- Does a harmless script require the expected permission and stop on denial?
 
 Iterate based on real usage, not assumptions.
 
@@ -192,7 +200,9 @@ Iterate based on real usage, not assumptions.
 
 Skill is complete when:
 - [ ] Requirements gathered with appropriate questions
+
 - [ ] Invocation mode chosen (`disable-model-invocation`, `user-invocable`, or default)
+
 - [ ] API research done if external service involved
 - [ ] Directory structure correct
 - [ ] `SKILL.md` has valid frontmatter

@@ -1,5 +1,5 @@
 <overview>
-Skills improve through iteration and testing. This reference covers evaluation-driven development, Claude A/B testing patterns, and XML structure validation during testing.
+Skills improve through iteration and testing. This reference covers evaluation-driven development, Claude Code A/B testing patterns, and XML structure validation during testing.
 </overview>
 
 <evaluation_driven_development>
@@ -9,7 +9,7 @@ Create evaluations BEFORE writing extensive documentation. This ensures your ski
 
 <workflow>
 <step_1>
-**Identify gaps**: Run Claude on representative tasks without a skill. Document specific failures or missing context.
+**Identify gaps**: Run Claude Code on representative tasks without a skill. Document specific failures or missing context.
 </step_1>
 
 <step_2>
@@ -17,7 +17,7 @@ Create evaluations BEFORE writing extensive documentation. This ensures your ski
 </step_2>
 
 <step_3>
-**Establish baseline**: Measure Claude's performance without the skill.
+**Establish baseline**: Measure Claude Code's performance without the skill.
 </step_3>
 
 <step_4>
@@ -43,29 +43,21 @@ Create evaluations BEFORE writing extensive documentation. This ensures your ski
 }
 ```
 </evaluation_structure>
-
-<why_evaluations_first>
-- Prevents documenting imagined problems
-- Forces clarity about what success looks like
-- Provides objective measurement of skill effectiveness
-- Keeps skill focused on actual needs
-- Enables quantitative improvement tracking
-</why_evaluations_first>
 </evaluation_driven_development>
 
 <iterative_development_with_claude>
 <principle>
-The most effective skill development uses Claude itself. Work with "Claude A" (expert who helps refine) to create skills used by "Claude B" (agent executing tasks).
+The most effective skill development uses Claude Code itself. Work with "Claude Code A" (expert who helps refine) to create skills used by "Claude Code B" (agent executing tasks).
 </principle>
 
 <creating_skills>
 <workflow>
 <step_1>
-**Complete task without skill**: Work through problem with Claude A, noting what context you repeatedly provide.
+**Complete task without skill**: Work through problem with Claude Code A, noting what context you repeatedly provide.
 </step_1>
 
 <step_2>
-**Ask Claude A to create skill**: "Create a skill that captures this pattern we just used"
+**Ask Claude Code A to create skill**: "Create a skill that captures this pattern we just used"
 </step_2>
 
 <step_3>
@@ -77,23 +69,23 @@ The most effective skill development uses Claude itself. Work with "Claude A" (e
 </step_4>
 
 <step_5>
-**Test with Claude B**: Use fresh instance to test on real tasks.
+**Test with Claude Code B**: Use fresh instance to test on real tasks.
 </step_5>
 
 <step_6>
-**Iterate based on observation**: Return to Claude A with specific issues observed.
+**Iterate based on observation**: Return to Claude Code A with specific issues observed.
 </step_6>
 </workflow>
 
 <insight>
-Claude models understand skill format natively. Simply ask Claude to create a skill and it will generate properly structured SKILL.md content.
+Claude Code models understand skill format natively. Simply ask Claude Code to create a skill and it will generate properly structured SKILL.md content.
 </insight>
 </creating_skills>
 
 <improving_skills>
 <workflow>
 <step_1>
-**Use skill in real workflows**: Give Claude B actual tasks.
+**Use skill in real workflows**: Give Claude Code B actual tasks.
 </step_1>
 
 <step_2>
@@ -101,11 +93,11 @@ Claude models understand skill format natively. Simply ask Claude to create a sk
 </step_2>
 
 <step_3>
-**Return to Claude A**: Share observations and current SKILL.md.
+**Return to Claude Code A**: Share observations and current SKILL.md.
 </step_3>
 
 <step_4>
-**Review suggestions**: Claude A might suggest reorganization, stronger language, or workflow restructuring.
+**Review suggestions**: Claude Code A might suggest reorganization, stronger language, or workflow restructuring.
 </step_4>
 
 <step_5>
@@ -128,28 +120,31 @@ Claude models understand skill format natively. Simply ask Claude to create a sk
 </iterative_development_with_claude>
 
 <model_testing>
+
 <principle>
 Test with all models you plan to use. Different models have different strengths and need different levels of detail.
+
+Use the `AskUserQuestion` tool to ask which models the user wants to test with, offering the configured models below as suggestions. Wait for their choice before testing. Record the actual client version and model for each run.
 </principle>
 
-<haiku_testing>
-**Claude Haiku** (fast, economical)
+<small_model_testing>
+**Small model** (`haiku`)
 
 Questions to ask:
 - Does the skill provide enough guidance?
 - Are examples clear and complete?
 - Do implicit assumptions become explicit?
-- Does Haiku need more structure?
+- Does the small model need more structure?
 
-Haiku benefits from:
+The small model benefits from:
 - More explicit instructions
 - Complete examples (no partial code)
 - Clear success criteria
 - Step-by-step workflows
-</haiku_testing>
+</small_model_testing>
 
-<sonnet_testing>
-**Claude Sonnet** (balanced)
+<medium_model_testing>
+**Medium model** (`sonnet`)
 
 Questions to ask:
 - Is the skill clear and efficient?
@@ -157,86 +152,88 @@ Questions to ask:
 - Are workflows well-structured?
 - Does progressive disclosure work?
 
-Sonnet benefits from:
+The medium model benefits from:
 - Balanced detail level
-- XML structure for clarity
+- Markdown structure for clarity
 - Progressive disclosure
 - Concise but complete guidance
-</sonnet_testing>
+</medium_model_testing>
 
-<opus_testing>
-**Claude Opus** (powerful reasoning)
+<large_model_testing>
+**Large model** (`opus`)
 
 Questions to ask:
 - Does the skill avoid over-explaining?
-- Can Opus infer obvious steps?
+- Can the large model infer obvious steps?
 - Are constraints clear?
 - Is context minimal but sufficient?
 
-Opus benefits from:
+The large model benefits from:
 - Concise instructions
 - Principles over procedures
 - High degrees of freedom
 - Trust in reasoning capabilities
-</opus_testing>
+</large_model_testing>
 
 <balancing_across_models>
-What works for Opus might need more detail for Haiku. Aim for instructions that work well across all target models. Find the balance that serves your target audience.
+What works for a large model might need more detail for a small model. Aim for instructions that work well across all target models. Find the balance that serves your target audience.
 
 See [core-principles.md](core-principles.md) for model testing examples.
 </balancing_across_models>
 </model_testing>
 
-<xml_structure_validation>
+<structure_validation>
 <principle>
-During testing, validate that your skill's XML structure is correct and complete.
+During testing, validate that your skill's Markdown structure is correct and complete.
+
+Use Markdown headings only, with no XML section tags, for authored skills.
 </principle>
 
 <validation_checklist>
 After updating a skill, verify:
 
-<required_tags_present>
-- ✅ `<objective>` tag exists and defines what skill does
-- ✅ `<quick_start>` tag exists with immediate guidance
-- ✅ `<success_criteria>` or `<when_successful>` tag exists
-</required_tags_present>
+<required_sections_present>
+- ✅ The title and overview define what the skill does
+- ✅ A Quick Start section provides immediate guidance
+- ✅ A Success Criteria or Guidelines section defines completion
+</required_sections_present>
 
-<no_markdown_headings>
-- ✅ No `#`, `##`, or `###` headings in skill body
-- ✅ All sections use XML tags instead
-- ✅ Markdown formatting within tags is preserved (bold, italic, lists, code blocks)
-</no_markdown_headings>
+<markdown_headings>
+- ✅ Body sections use Markdown headings
+- ✅ Headings clearly identify each section's purpose
+- ✅ Markdown formatting is preserved (bold, italic, lists, code blocks)
+</markdown_headings>
 
-<proper_xml_nesting>
-- ✅ All XML tags properly closed
-- ✅ Nested tags have correct hierarchy
-- ✅ No unclosed tags
-</proper_xml_nesting>
+<proper_structure>
+- ✅ Heading levels follow a clear hierarchy
+- ✅ Code fences are properly closed
+- ✅ Nested examples do not break the surrounding structure
+</proper_structure>
 
-<conditional_tags_appropriate>
-- ✅ Conditional tags match skill complexity
-- ✅ Simple skills use required tags only
-- ✅ Complex skills add appropriate conditional tags
+<conditional_sections_appropriate>
+- ✅ Additional sections match skill complexity
+- ✅ Simple skills use required sections only
+- ✅ Complex skills add appropriate conditional sections
 - ✅ No over-engineering or under-specifying
-</conditional_tags_appropriate>
+</conditional_sections_appropriate>
 
 <reference_files_check>
-- ✅ Reference files also use pure XML structure
+- ✅ Reference files also use Markdown section structure
 - ✅ Links to reference files are correct
 - ✅ References are one level deep from SKILL.md
 </reference_files_check>
 </validation_checklist>
 
-<testing_xml_during_iteration>
+<testing_structure_during_iteration>
 When iterating on a skill:
 
-1. Make changes to XML structure
-2. **Validate XML structure** (check tags, nesting, completeness)
-3. Test with Claude on representative tasks
-4. Observe if XML structure aids or hinders Claude's understanding
+1. Make changes to section structure
+2. **Validate structure** (check headings, code fences, completeness)
+3. Test with Claude Code on representative tasks
+4. Observe if the structure aids or hinders Claude Code's understanding
 5. Iterate structure based on actual performance
-</testing_xml_during_iteration>
-</xml_structure_validation>
+</testing_structure_during_iteration>
+</structure_validation>
 
 <observation_based_iteration>
 <principle>
@@ -245,7 +242,7 @@ Iterate based on what you observe, not what you assume. Real usage reveals issue
 
 <observation_categories>
 <what_claude_reads>
-Which sections does Claude actually read? Which are ignored? This reveals:
+Which sections does Claude Code actually read? Which are ignored? This reveals:
 - Relevance of content
 - Effectiveness of progressive disclosure
 - Whether section names are clear
@@ -268,7 +265,7 @@ Which tasks go smoothly? This reveals:
 </where_claude_succeeds>
 
 <unexpected_behaviors>
-What does Claude do that surprises you? This reveals:
+What does Claude Code do that surprises you? This reveals:
 - Unstated assumptions
 - Ambiguous phrasing
 - Missing constraints
@@ -277,7 +274,7 @@ What does Claude do that surprises you? This reveals:
 </observation_categories>
 
 <iteration_pattern>
-1. **Observe**: Run Claude on real tasks with current skill
+1. **Observe**: Run Claude Code on real tasks with current skill
 2. **Document**: Note specific issues, not general feelings
 3. **Hypothesize**: Why did this issue occur?
 4. **Fix**: Make targeted changes to address specific issues
@@ -295,7 +292,7 @@ Skills don't need to be perfect initially. Start minimal, observe usage, add wha
 <initial_version>
 Start with:
 - Valid YAML frontmatter
-- Required XML tags: objective, quick_start, success_criteria
+- Markdown sections for the objective, quick start, and success criteria
 - Minimal working example
 - Basic success criteria
 
@@ -326,14 +323,14 @@ Add through iteration:
 
 <testing_discovery>
 <principle>
-Test that Claude can discover and use your skill when appropriate.
+Test that Claude Code can discover and use your skill when appropriate.
 </principle>
 
 <discovery_testing>
 <test_description>
-Test if Claude loads your skill when it should:
+Test if Claude Code loads your skill when it should:
 
-1. Start fresh conversation (Claude B)
+1. Start fresh conversation (Claude Code B)
 2. Ask question that should trigger skill
 3. Check if skill was loaded
 4. Verify skill was used appropriately
@@ -346,7 +343,7 @@ If skill isn't discovered:
 - Ensure description explains when to use skill
 - Test with different phrasings of the same request
 
-The description is Claude's primary discovery mechanism.
+The description is Claude Code's primary discovery mechanism.
 </description_quality>
 </discovery_testing>
 </testing_discovery>
@@ -357,13 +354,13 @@ The description is Claude's primary discovery mechanism.
 
 **Fix**:
 - Remove obvious explanations
-- Assume Claude knows common concepts
+- Assume Claude Code knows common concepts
 - Use examples instead of lengthy descriptions
 - Move advanced content to reference files
 </pattern>
 
 <pattern name="too_minimal">
-**Observation**: Claude makes incorrect assumptions or misses steps
+**Observation**: Claude Code makes incorrect assumptions or misses steps
 
 **Fix**:
 - Add explicit instructions where assumptions fail
@@ -373,7 +370,7 @@ The description is Claude's primary discovery mechanism.
 </pattern>
 
 <pattern name="poor_discovery">
-**Observation**: Skill exists but Claude doesn't load it when needed
+**Observation**: Skill exists but Claude Code doesn't load it when needed
 
 **Fix**:
 - Improve description with specific triggers
@@ -383,17 +380,17 @@ The description is Claude's primary discovery mechanism.
 </pattern>
 
 <pattern name="unclear_structure">
-**Observation**: Claude reads wrong sections or misses relevant content
+**Observation**: Claude Code reads wrong sections or misses relevant content
 
 **Fix**:
-- Use clearer XML tag names
+- Use clearer headings
 - Reorganize content hierarchy
 - Move frequently-needed content earlier
 - Add explicit links to relevant sections
 </pattern>
 
 <pattern name="incomplete_examples">
-**Observation**: Claude produces outputs that don't match expected pattern
+**Observation**: Claude Code produces outputs that don't match expected pattern
 
 **Fix**:
 - Add more examples showing pattern
@@ -459,7 +456,7 @@ Define how you'll measure if the skill is working. Quantify success.
 <subjective_metrics>
 - **Output quality**: Does output meet requirements?
 - **Appropriate detail**: Too verbose or too minimal?
-- **Claude confidence**: Does Claude seem uncertain?
+- **Claude Code confidence**: Does Claude Code seem uncertain?
 - **User satisfaction**: Does skill solve the actual problem?
 </subjective_metrics>
 

@@ -6,17 +6,17 @@ Source: [platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practice
 
 ### Concise is Key
 
-The context window is a public good. Your Skill shares the context window with everything else Claude needs to know.
+The context window is a public good. Your Skill shares the context window with everything else Claude Code needs to know.
 
-**Default assumption**: Claude is already very smart. Only add context Claude doesn't already have.
+**Default assumption**: Claude Code is already very smart. Only add context Claude Code doesn't already have.
 
 Challenge each piece of information:
-- "Does Claude really need this explanation?"
-- "Can I assume Claude knows this?"
+- "Does Claude Code really need this explanation?"
+- "Can I assume Claude Code knows this?"
 - "Does this paragraph justify its token cost?"
 
 **Good example (concise, ~50 tokens):**
-```markdown
+````markdown
 ## Extract PDF text
 
 Use pdfplumber for text extraction:
@@ -26,7 +26,7 @@ import pdfplumber
 with pdfplumber.open("file.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 ```
-```
+````
 
 **Bad example (too verbose, ~150 tokens):**
 ```markdown
@@ -52,7 +52,7 @@ Match specificity to task fragility and variability.
 ```
 
 **Medium freedom** (preferred pattern with variation):
-```markdown
+````markdown
 ## Generate report
 
 Use this template and customize as needed:
@@ -62,10 +62,10 @@ def generate_report(data, format="markdown"):
     # Process data
     # Generate output in specified format
 ```
-```
+````
 
 **Low freedom** (fragile, exact sequence required):
-```markdown
+````markdown
 ## Database migration
 
 Run exactly this script:
@@ -75,15 +75,17 @@ python scripts/migrate.py --verify --backup
 ```
 
 Do not modify the command or add flags.
-```
+````
 
 ### Test With All Models
 
-Skills act as additions to models. Test with Haiku, Sonnet, and Opus.
+Skills act as additions to models. Configured testing recommendations for Claude Code:
 
-- **Haiku**: Does the Skill provide enough guidance?
-- **Sonnet**: Is the Skill clear and efficient?
-- **Opus**: Does the Skill avoid over-explaining?
+- **Small model** (`haiku`): Does the skill provide enough guidance?
+- **Medium model** (`sonnet`): Is the skill clear and efficient?
+- **Large model** (`opus`): Does the skill avoid over-explaining?
+
+Use the `AskUserQuestion` tool to ask which models the user wants to test with. Present the configured small, medium, and large models as suggestions, including any fallback alternatives. Wait for the user's choice before testing; do not select a fallback automatically.
 
 ## Naming Conventions
 
@@ -133,7 +135,7 @@ description: Does stuff with files # Useless!
 
 ### Pattern 1: High-level guide with references
 
-```markdown
+````markdown
 ---
 name: pdf-processing
 description: Extracts text and tables from PDF files, fills forms, merges documents.
@@ -154,7 +156,7 @@ with pdfplumber.open("file.pdf") as pdf:
 **Form filling**: See [FORMS.md](FORMS.md)
 **API reference**: See [REFERENCE.md](REFERENCE.md)
 **Examples**: See [EXAMPLES.md](EXAMPLES.md)
-```
+````
 
 ### Pattern 2: Domain-specific organization
 
@@ -187,7 +189,7 @@ For simple edits, modify the XML directly.
 
 ## Keep References One Level Deep
 
-Claude may partially read files when they're referenced from other referenced files.
+Claude Code may partially read files when they're referenced from other referenced files.
 
 **Bad (too deep):**
 ```markdown
@@ -215,7 +217,7 @@ Here's the actual information...
 
 ### Workflow with Checklist
 
-```markdown
+````markdown
 ## Research synthesis workflow
 
 Copy this checklist:
@@ -232,7 +234,7 @@ Copy this checklist:
 
 Review each document in `sources/`. Note main arguments.
 ...
-```
+````
 
 ### Feedback Loop Pattern
 
@@ -253,7 +255,7 @@ Review each document in `sources/`. Note main arguments.
 
 ### Template Pattern
 
-```markdown
+````markdown
 ## Report structure
 
 Use this template:
@@ -272,11 +274,11 @@ Use this template:
 1. Specific actionable recommendation
 2. Specific actionable recommendation
 ```
-```
+````
 
 ### Examples Pattern
 
-```markdown
+````markdown
 ## Commit message format
 
 **Example 1:**
@@ -294,7 +296,7 @@ Output:
 ```
 fix(reports): correct date formatting in timezone conversion
 ```
-```
+````
 
 ### Conditional Workflow Pattern
 
@@ -365,14 +367,14 @@ You can use pypdf, or pdfplumber, or PyMuPDF, or pdf2image, or...
 ```
 
 **Good:**
-```markdown
+````markdown
 Use pdfplumber for text extraction:
 ```python
 import pdfplumber
 ```
 
 For scanned PDFs requiring OCR, use pdf2image with pytesseract instead.
-```
+````
 
 ## Checklist for Effective Skills
 
@@ -399,6 +401,8 @@ For scanned PDFs requiring OCR, use pdf2image with pytesseract instead.
 
 ### Testing
 - [ ] At least three test scenarios
-- [ ] Tested with Haiku, Sonnet, and Opus
+- [ ] Tested with small model: `haiku`
+- [ ] Tested with medium model: `sonnet`
+- [ ] Tested with large model: `opus`
 - [ ] Tested with real usage scenarios
 - [ ] Team feedback incorporated
