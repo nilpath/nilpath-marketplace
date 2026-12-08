@@ -59,6 +59,7 @@ Each bundled script has one usage reference under its owning skill. Read it befo
 | `orch/orch.py` | [Orchestration bookkeeping](skills/nstack-flow/references/orch.md) |
 | `watch-pr/watch_pr.py` | [GitHub PR watcher](skills/nstack-flow/references/watch-pr.md) |
 | `reply_thread.py` | [GitHub comments and thread replies](skills/nstack-flow/references/reply-thread.md) |
+| `fetch_nstack_trunk.py` | [Fetching bundled files from trunk](skills/nstack-flow/references/fetch-nstack-trunk.md) |
 | `publish_draft.py` | [GitHub draft publisher](skills/nstack-flow/references/publish-draft.md) |
 | `worktree-audit.sh` | [Worktree audit](skills/nstack-flow/references/worktree-audit.md) |
 | `log.sh` | [Decision-log writer](skills/show-me-your-work/references/log.md) |
@@ -71,6 +72,8 @@ Bundled rule reads use `gh api` against this repository's `main` and the rendere
 Scheduling wording follows the harness's native mechanism. Claude uses `/loop`, Copilot uses `/every` or `/schedule`, and Codex requires an exposed native capability. Native scheduling instructions own schedule management; nstack adds no scheduler or lifecycle policy. Workers may use isolated local worktrees instead of mandatory Cursor cloud placement. Native worker/session evidence replaces Cursor-only transcript paths; unavailable evidence remains unverified. Independent configured models/seats are used for judges/verifiers, with same-family limits reported rather than invented model diversity.
 
 Pause and pickup preserve work within the user's commit limits and recover existing authority. Cleanup retains the upstream audit/prune sequence, but exact destructive targets and possible data loss require explicit approval. Host-managed worktrees use supported lifecycle tools; current/main workspaces are protected. The upstream audit's Cursor-derived chat information is advisory, not proof of a nstack session's current activity.
+
+Multi-phase plans add Appendix E, the change views. [Change views](skills/nstack-flow/references/change-views.md) owns their rules.
 
 ## Implementation sign-off
 

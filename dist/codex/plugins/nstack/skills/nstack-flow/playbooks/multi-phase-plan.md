@@ -27,19 +27,20 @@ One box is one unit of work. Every box names the evidence that checks it. A nest
 
 The program runs `playbooks/<execution playbook>.md` in the installed nstack-flow skill directory. <The operator merges, and which PR ids are the operator's items that stop at merge-ready.>
 
-Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.
+Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. If a required check stays blocked, record the missing checks and get operator sign-off before advancing; green CI does not substitute for those lanes.
 
 ## Program checklist
 
 ### Arm the program
 
 - [ ] State the protocol and this plan to the operator, then stop. Start execution only on the operator's explicit go.
-- [ ] Read bundled rules from nstack's trunk at program start; project rules and code baselines remain on the project's trunk. If a required read fails, stop; do not substitute another ref or local copy. Re-read them at every tick.
-  - [ ] `gh api "repos/nilpath/nilpath-marketplace/contents/dist/codex/plugins/nstack/skills/nstack-flow/playbooks/<execution playbook>.md?ref=main" -H "Accept: application/vnd.github.raw+json"`
-  - [ ] `gh api "repos/nilpath/nilpath-marketplace/contents/dist/codex/plugins/nstack/skills/swarm/SKILL.md?ref=main" -H "Accept: application/vnd.github.raw+json"`
-  - [ ] Read bundled control rules with `gh api "repos/nilpath/nilpath-marketplace/contents/dist/codex/plugins/nstack/skills/<control skill>/SKILL.md?ref=main" -H "Accept: application/vnd.github.raw+json"`; read project-local control rules with `git show origin/main:<control skill path>`.
-  - [ ] `gh api "repos/nilpath/nilpath-marketplace/contents/dist/codex/plugins/nstack/skills/nstack-flow/playbooks/opening-a-pr.md?ref=main" -H "Accept: application/vnd.github.raw+json"`
-  - [ ] `gh api "repos/nilpath/nilpath-marketplace/contents/dist/codex/plugins/nstack/skills/<each other bundled leaf skill>/SKILL.md?ref=main" -H "Accept: application/vnd.github.raw+json"`
+- [ ] Read bundled rules from nstack's trunk at program start; project rules and code baselines remain on the project's trunk. If a required read fails, stop; do not substitute another ref or local copy. Re-read them at every tick. Fetch each file with the [trunk fetch helper](../references/fetch-nstack-trunk.md), one path per call:
+  - [ ] `python3 "<nstack-flow skill directory>/scripts/fetch_nstack_trunk.py" --harness codex skills/nstack-flow/playbooks/<execution playbook>.md`
+  - [ ] `python3 "<nstack-flow skill directory>/scripts/fetch_nstack_trunk.py" --harness codex skills/swarm/SKILL.md`
+  - [ ] Read bundled control rules with `python3 "<nstack-flow skill directory>/scripts/fetch_nstack_trunk.py" --harness codex skills/<control skill>/SKILL.md`; read project-local control rules with `git show origin/main:<control skill path>`.
+  - [ ] `python3 "<nstack-flow skill directory>/scripts/fetch_nstack_trunk.py" --harness codex skills/nstack-flow/playbooks/opening-a-pr.md`
+  - [ ] `python3 "<nstack-flow skill directory>/scripts/fetch_nstack_trunk.py" --harness codex skills/<each other bundled leaf skill>/SKILL.md`
+  - [ ] On `bad_credentials`, follow the helper's hint: it checks the saved login for you. Use `--ignore-env-token` only when that saved login is the intended account. Do not expose credentials or guess which tool set the variable. If the retry fails, stop as above.
 - [ ] On the operator's go, arm the audit tick as `native recurring automation every 1h` with the tick prompt below. Never leave the cadence to memory. Stop if the host cannot provide the recurring automation.
 - [ ] Use this tick prompt, verbatim. "Re-read the execution playbook from nstack's trunk. Audit the operation against it and fix drift in this tick. Probe every active lane and judge progress by side effects only. Stand down a stuck lane and dispatch its replacement now. Then post a short status message to the operator in chat only when the audit found a tracked change that no earlier status message reported, such as a PR opened, a code-ready head, a round launched or closed, a verdict, a merge, a stuck agent and the action taken, a blocker added or cleared, or a decision only the operator can make. Name every such change and nothing else. Do not repeat a table, the merged list, or an unchanged blocker. If the audit found none, end the turn with no reply text. Either way, log this tick's row in your decision trail. The row names the items reported, or none."
 - [ ] On the operator's hold or stand-down, send every owner a zero-writes order at once.
@@ -152,6 +153,10 @@ Each live lane runs in its own isolated local workspace at the PR head. Drive th
 ## Appendix D. Links and reading list
 
 <Docs to read before editing. Which PRs get [how](../../how/SKILL.md) and [review-panel](../../review-panel/SKILL.md). The trail per [show-me-your-work](../../show-me-your-work/SKILL.md).>
+
+## Appendix E. Change views
+
+<The views per [change views](../references/change-views.md).>
 ````
 
 **Reply:** the plan path, the PR ids with their dependencies and the review-gated set, what the prototypes proved and what stays unproven, and the check script's output.
