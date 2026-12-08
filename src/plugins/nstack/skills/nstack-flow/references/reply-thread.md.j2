@@ -58,3 +58,14 @@ Exit 0 means a verified receipt, 1 a classified failure, and 2 invalid CLI
 usage. Help exits 0. Inspect the error diagnostics; after an uncertain result,
 inspect the remote thread or PR comments before retrying. The helper never
 retries a post. Repeating an invocation can create duplicate comments.
+{% if harness == "copilot" %}
+
+## Copilot desktop
+
+For an authorized GitHub review-thread reply, use
+`reply_and_resolve_review_thread` when the thread should be resolved, or
+`reply_to_review_thread` when it should stay open. These tools post `body` as
+supplied. Start `body` with ``🤖 Automated post by `nstack`.`` exactly once,
+followed by a blank line and the reply. Use the model form above instead only
+with evidence of the actual executing model.
+{% endif %}
