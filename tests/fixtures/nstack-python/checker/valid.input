@@ -10,7 +10,7 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 ### PR mechanics
 ### Verdict and merge
 ### Boot recipe
-`git show origin/main:` /loop 1h status message
+`git show origin/main:` /loop 1h status message verification checkpoint to every verification lane
 
 ## PR 1
 **Depends on.** None.

@@ -84,6 +84,35 @@ def test_scheduling_prose_reaches_callers_and_checker(tmp_path: Path, harness: s
     assert 'Program checklist lacks "native audit every "60 minutes""' in rejected.stderr
 
 
+@pytest.mark.parametrize("harness", ("claude", "copilot", "codex"))
+def test_rendered_tick_requires_verification_checkpoint(tmp_path: Path, harness: str) -> None:
+    config = load_config(ROOT)
+    template = render_file(
+        make_environment(), SOURCE.parent.parent / "playbooks/multi-phase-plan.md.j2",
+        config.harnesses[harness], config, skill_name="nstack-flow",
+    ).split("````markdown\n", 1)[1].split("\n````", 1)[0]
+    (tick,) = (line for line in template.splitlines() if line.startswith("- [ ] Use this tick prompt, verbatim."))
+    old_tick = (
+        '- [ ] Use this tick prompt, verbatim. "Probe every active lane and judge progress by side effects only. '
+        'Stand down a stuck lane and dispatch its replacement now. Post a short status message only for a tracked change."'
+    )
+    checker = render_checker(tmp_path, harness, config)
+    plan = tmp_path / "plan.md"
+    plan.write_text(template.replace(tick, old_tick))
+    obsolete = run(checker, plan)
+    diagnostic = 'Program checklist lacks "verification checkpoint to every verification lane"'
+    assert obsolete.returncode == 1
+    assert diagnostic in obsolete.stderr
+
+    plan.write_text(template)
+    updated = run(checker, plan)
+    assert diagnostic not in updated.stderr
+    assert updated.stderr == "".join(
+        line for line in obsolete.stderr.splitlines(keepends=True) if diagnostic not in line
+    )
+    assert "1 PR sections," in updated.stdout
+
+
 def test_missing_path_has_usage_and_exit_two(checker: Path) -> None:
     result = subprocess.run([sys.executable, str(checker)], capture_output=True, text=True, check=False)
     assert result.returncode == 2

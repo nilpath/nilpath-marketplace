@@ -70,10 +70,12 @@ A dependency is a context relay, not just ordering. Undeclared upstream context 
 
 #### Queue and drain
 
-- On a completion notification, run `orch inbox push <agent> <unit> <status> [--report PATH]` and return to what you were doing. Never deep-review inline. A completion that needs review becomes a verifier unit. Never review a diff inside a drain.
-- Drain in batches at four points: the end of a critical section, a track rollup, a frontier watcher wake (arm it via {{ schedule }}, with a long time-based heartbeat as fallback; stop if scheduling is unavailable), and before a human report. Begin each batch with `orch inbox drain`. Arrivals during a drain wait for the next one.
+- On the owner's return from a completion notification or foreground wait, run `orch inbox push <agent> <unit> <status> [--report PATH]`. For an implementation completion, finish any critical section, then drain immediately, before going idle. Do not wait for a future tick or message. Never deep-review inline. A completion that needs review becomes a verifier unit. Never review a diff inside a drain.
+- Use completion notifications when they return control to the owner. If they cannot, use a host-supported bounded foreground wait for an in-flight implementation and process its returned result. If neither return path is available, record the blocker and stop instead of assuming a later wake.
+- Drain in batches at implementation completion, the end of a critical section, a track rollup, a frontier watcher wake (arm it via {{ schedule }}, with a long time-based heartbeat as fallback; stop if scheduling is unavailable), and before a human report. Begin each batch with `orch inbox drain`. Arrivals during a drain wait for the next batch, which runs before idle if an implementation completion is pending.
 - Critical sections you finish first: authoring a brief, a stack operation, a conflict decision, writing a gate, updating ledger or frontier.
 - Each drain classifies every pointer (landed, needs-verify, failed, zombie, noise), writes the resulting rows through `orch unit add`, `orch unit set`, and `orch ledger record`, runs `orch status`, then spawns the next wave in one message.
+- For each current code-ready revision, start every required, authorized, ready independent verifier lane in that wave. Check active assignments and the ledger first. Do not duplicate an active lane or valid evidence for the current head. Do not guess when an assignment is uncertain. Record blocked lanes and start their ready peers without waiting.
 - Account for every spawned child at its track's rollup: arrived, respawned, or its scope explicitly absorbed. Silently redoing a missing child's work hides both the wasted spend and the coverage gap its result existed to close.
 - A drain turn ends with the three lines from `orch status`: counts against the states, what changed, gates open. Detail lives in `status.md`. The full reply contract applies at checkpoints and close.
 
